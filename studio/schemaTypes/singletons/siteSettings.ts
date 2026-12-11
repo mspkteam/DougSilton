@@ -18,6 +18,13 @@ export const siteSettings = defineType({
     }),
     defineField({name: 'tagline', type: 'string'}),
     defineField({
+      name: 'portfolioMenu',
+      title: 'Portfolio page menu',
+      type: 'reference',
+      to: [{type: 'navigation'}],
+      description: 'Menu shown under the title of every portfolio project page.',
+    }),
+    defineField({
       name: 'preloader',
       title: 'Loading screen',
       type: 'object',

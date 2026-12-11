@@ -28,6 +28,7 @@ export const page = defineType({
       description: 'Optional. Nests this page under another, e.g. Dance → Memory Lane.',
     }),
     defineField({name: 'template', type: 'string', group: 'content', initialValue: 'landing', options: {list: [{title: 'Full width (landing)', value: 'landing'}, {title: 'Default', value: 'default'}]}, description: 'Theme page template.'}),
+    defineField({name: 'hideFooter', title: 'Hide footer', type: 'boolean', group: 'content', initialValue: false, description: 'Page shows no site footer (as the home page).'}),
     sectionsField,
     seoField,
     wpIdField,

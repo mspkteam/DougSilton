@@ -249,6 +249,7 @@ export type Banner = {
     _type: "bannerSlide";
     _key: string;
   }>;
+  calendarEmbedUrl?: string;
   about?: About;
   categoriesLabel?: string;
   categories?: Array<{
@@ -437,6 +438,7 @@ export type ImageBlock = {
 export type TextBlock = {
   _type: "textBlock";
   content?: RichText;
+  plain?: boolean;
   color?: string;
   typography?: Typography;
   align?: ResponsiveString;
@@ -601,6 +603,7 @@ export type SiteSettings = {
   };
   homepage?: PageReference;
   tagline?: string;
+  portfolioMenu?: NavigationReference;
   preloader?: {
     show?: boolean;
     staticWord?: string;
@@ -688,6 +691,9 @@ export type Popup = {
     } & LayoutBox
   >;
   width?: string;
+  triggerSelector?: string;
+  preventScrolling?: boolean;
+  closeOnOverlayClick?: boolean;
   wpId?: number;
 };
 
@@ -771,6 +777,7 @@ export type Page = {
   slug?: Slug;
   parent?: PageReference;
   template?: "landing" | "default";
+  hideFooter?: boolean;
   sections?: Array<
     {
       _key: string;
@@ -980,6 +987,1287 @@ export type AllSanitySchemaTypes =
   | Geopoint;
 
 // Source: ../web/src/sanity/queries.ts
+// Variable: ROUTES_QUERY
+// Query: {  "docs": *[_type in ["page", "portfolio", "portfolioCategory"] && defined(slug.current) && !(_id in path("drafts.**"))]{    _id, _type, "slug": slug.current,    "p1": parent->slug.current, "p2": parent->parent->slug.current, "p3": parent->parent->parent->slug.current  },  "home": *[_id == "siteSettings"][0].homepage._ref}
+export type ROUTES_QUERY_RESULT = {
+  docs: Array<
+    | {
+        _id: string;
+        _type: "page";
+        slug: string;
+        p1: string | null;
+        p2: string | null;
+        p3: string | null;
+      }
+    | {
+        _id: string;
+        _type: "portfolio";
+        slug: string;
+        p1: null;
+        p2: null;
+        p3: null;
+      }
+    | {
+        _id: string;
+        _type: "portfolioCategory";
+        slug: string;
+        p1: null;
+        p2: null;
+        p3: null;
+      }
+  >;
+  home: string | null;
+};
+
+// Source: ../web/src/sanity/queries.ts
+// Variable: DOC_QUERY
+// Query: *[_id == $id][0]
+export type DOC_QUERY_RESULT =
+  | {
+      _id: string;
+      _type: "album";
+      _createdAt: string;
+      _updatedAt: string;
+      _rev: string;
+      title?: string;
+      cover?: AltImage;
+      artist?: string;
+      tracks?: Array<{
+        title?: string;
+        file?: {
+          asset?: SanityFileAssetReference;
+          media?: unknown;
+          _type: "file";
+        };
+        url?: string;
+        duration?: string;
+        _type: "track";
+        _key: string;
+      }>;
+      releaseDate?: string;
+      allowDownload?: boolean;
+      links?: Array<{
+        label?: string;
+        url?: string;
+        _type: "albumLink";
+        _key: string;
+      }>;
+      wpId?: number;
+    }
+  | {
+      _id: string;
+      _type: "footer";
+      _createdAt: string;
+      _updatedAt: string;
+      _rev: string;
+      sections?: Array<
+        {
+          _key: string;
+        } & LayoutBox
+      >;
+      wpId?: number;
+    }
+  | {
+      _id: string;
+      _type: "header";
+      _createdAt: string;
+      _updatedAt: string;
+      _rev: string;
+      logoText?: string;
+      navigation?: NavigationReference;
+      sidebarToggle?: boolean;
+      sidebarWord?: string;
+      sidebarLogo?: AltImage;
+      sidebarMenuTitle?: string;
+      sidebarSocialTitle?: string;
+      sidebarSocials?: Array<{
+        label?: string;
+        icon?: string;
+        url?: string;
+        _type: "social";
+        _key: string;
+      }>;
+      position?: "fixed" | "static";
+      menuHoverStyle?: string;
+      submenuBorderColor?: string;
+      sections?: Array<
+        {
+          _key: string;
+        } & LayoutBox
+      >;
+      wpId?: number;
+    }
+  | {
+      _id: string;
+      _type: "navigation";
+      _createdAt: string;
+      _updatedAt: string;
+      _rev: string;
+      title?: string;
+      items?: Array<{
+        label?: string;
+        link?: Link;
+        children?: Array<{
+          label?: string;
+          link?: Link;
+          _type: "navSubItem";
+          _key: string;
+        }>;
+        _type: "navItem";
+        _key: string;
+      }>;
+      wpId?: number;
+    }
+  | {
+      _id: string;
+      _type: "page";
+      _createdAt: string;
+      _updatedAt: string;
+      _rev: string;
+      title?: string;
+      slug?: Slug;
+      parent?: PageReference;
+      template?: "default" | "landing";
+      hideFooter?: boolean;
+      sections?: Array<
+        {
+          _key: string;
+        } & LayoutBox
+      >;
+      seo?: Seo;
+      wpId?: number;
+    }
+  | {
+      _id: string;
+      _type: "popup";
+      _createdAt: string;
+      _updatedAt: string;
+      _rev: string;
+      title?: string;
+      sections?: Array<
+        {
+          _key: string;
+        } & LayoutBox
+      >;
+      width?: string;
+      triggerSelector?: string;
+      preventScrolling?: boolean;
+      closeOnOverlayClick?: boolean;
+      wpId?: number;
+    }
+  | {
+      _id: string;
+      _type: "portfolio";
+      _createdAt: string;
+      _updatedAt: string;
+      _rev: string;
+      title?: string;
+      slug?: Slug;
+      coverImage?: AltImage;
+      categories?: Array<
+        {
+          _key: string;
+        } & PortfolioCategoryReference
+      >;
+      gallery?: Array<
+        {
+          _key: string;
+        } & AltImage
+      >;
+      externalLink?: Link;
+      sections?: Array<
+        {
+          _key: string;
+        } & LayoutBox
+      >;
+      galleryStyle?: "grid" | "masonry";
+      columns?: number;
+      seo?: Seo;
+      wpId?: number;
+    }
+  | {
+      _id: string;
+      _type: "portfolioCategory";
+      _createdAt: string;
+      _updatedAt: string;
+      _rev: string;
+      title?: string;
+      slug?: Slug;
+      wpId?: number;
+    }
+  | {
+      _id: string;
+      _type: "redirect";
+      _createdAt: string;
+      _updatedAt: string;
+      _rev: string;
+      from?: string;
+      to?: string;
+      permanent?: boolean;
+    }
+  | {
+      _id: string;
+      _type: "sanity.fileAsset";
+      _createdAt: string;
+      _updatedAt: string;
+      _rev: string;
+      originalFilename?: string;
+      label?: string;
+      title?: string;
+      description?: string;
+      altText?: string;
+      sha1hash?: string;
+      extension?: string;
+      mimeType?: string;
+      size?: number;
+      assetId?: string;
+      uploadId?: string;
+      path?: string;
+      url?: string;
+      source?: SanityAssetSourceData;
+    }
+  | {
+      _id: string;
+      _type: "sanity.imageAsset";
+      _createdAt: string;
+      _updatedAt: string;
+      _rev: string;
+      originalFilename?: string;
+      label?: string;
+      title?: string;
+      description?: string;
+      altText?: string;
+      sha1hash?: string;
+      extension?: string;
+      mimeType?: string;
+      size?: number;
+      assetId?: string;
+      uploadId?: string;
+      path?: string;
+      url?: string;
+      metadata?: SanityImageMetadata;
+      source?: SanityAssetSourceData;
+    }
+  | {
+      _id: string;
+      _type: "siteSettings";
+      _createdAt: string;
+      _updatedAt: string;
+      _rev: string;
+      siteName?: string;
+      logo?: {
+        asset?: SanityImageAssetReference;
+        media?: unknown;
+        hotspot?: SanityImageHotspot;
+        crop?: SanityImageCrop;
+        _type: "image";
+      };
+      homepage?: PageReference;
+      tagline?: string;
+      portfolioMenu?: NavigationReference;
+      preloader?: {
+        show?: boolean;
+        staticWord?: string;
+        words?: Array<string>;
+      };
+      socials?: Array<{
+        label?: string;
+        icon?: string;
+        url?: string;
+        _type: "social";
+        _key: string;
+      }>;
+      seo?: Seo;
+    }
+  | {
+      _id: string;
+      _type: "system.release";
+      _createdAt: string;
+      _updatedAt: string;
+      _rev: string;
+      name?: string;
+      state?:
+        | "active"
+        | "archived"
+        | "archiving"
+        | "published"
+        | "publishing"
+        | "scheduled"
+        | "scheduling"
+        | "unarchiving";
+      error?: {
+        message?: string;
+      };
+      publishAt?: string;
+      publishedAt?: string;
+      metadata?: SanityReleaseMetadata;
+      finalDocumentStates?: Array<{
+        id?: string;
+        _key: string;
+      }>;
+      userId?: string;
+    }
+  | null;
+
+// Source: ../web/src/sanity/queries.ts
+// Variable: GLOBALS_QUERY
+// Query: {  "settings": *[_id == "siteSettings"][0],  "header": *[_id == "header"][0],  "footer": *[_id == "footer"][0],  "navigations": *[_type == "navigation" && !(_id in path("drafts.**"))],  "popups": *[_type == "popup" && !(_id in path("drafts.**"))],  "portfolios": *[_type == "portfolio" && !(_id in path("drafts.**"))]{    _id, title, "slug": slug.current, coverImage, categories, externalLink, gallery, wpId  },  "categories": *[_type == "portfolioCategory" && !(_id in path("drafts.**"))]{_id, title, "slug": slug.current, wpId},  "albums": *[_type == "album" && !(_id in path("drafts.**"))]}
+export type GLOBALS_QUERY_RESULT = {
+  settings:
+    | {
+        _id: "siteSettings";
+        _type: "album";
+        _createdAt: string;
+        _updatedAt: string;
+        _rev: string;
+        title?: string;
+        cover?: AltImage;
+        artist?: string;
+        tracks?: Array<{
+          title?: string;
+          file?: {
+            asset?: SanityFileAssetReference;
+            media?: unknown;
+            _type: "file";
+          };
+          url?: string;
+          duration?: string;
+          _type: "track";
+          _key: string;
+        }>;
+        releaseDate?: string;
+        allowDownload?: boolean;
+        links?: Array<{
+          label?: string;
+          url?: string;
+          _type: "albumLink";
+          _key: string;
+        }>;
+        wpId?: number;
+      }
+    | {
+        _id: "siteSettings";
+        _type: "footer";
+        _createdAt: string;
+        _updatedAt: string;
+        _rev: string;
+        sections?: Array<
+          {
+            _key: string;
+          } & LayoutBox
+        >;
+        wpId?: number;
+      }
+    | {
+        _id: "siteSettings";
+        _type: "header";
+        _createdAt: string;
+        _updatedAt: string;
+        _rev: string;
+        logoText?: string;
+        navigation?: NavigationReference;
+        sidebarToggle?: boolean;
+        sidebarWord?: string;
+        sidebarLogo?: AltImage;
+        sidebarMenuTitle?: string;
+        sidebarSocialTitle?: string;
+        sidebarSocials?: Array<{
+          label?: string;
+          icon?: string;
+          url?: string;
+          _type: "social";
+          _key: string;
+        }>;
+        position?: "fixed" | "static";
+        menuHoverStyle?: string;
+        submenuBorderColor?: string;
+        sections?: Array<
+          {
+            _key: string;
+          } & LayoutBox
+        >;
+        wpId?: number;
+      }
+    | {
+        _id: "siteSettings";
+        _type: "navigation";
+        _createdAt: string;
+        _updatedAt: string;
+        _rev: string;
+        title?: string;
+        items?: Array<{
+          label?: string;
+          link?: Link;
+          children?: Array<{
+            label?: string;
+            link?: Link;
+            _type: "navSubItem";
+            _key: string;
+          }>;
+          _type: "navItem";
+          _key: string;
+        }>;
+        wpId?: number;
+      }
+    | {
+        _id: "siteSettings";
+        _type: "page";
+        _createdAt: string;
+        _updatedAt: string;
+        _rev: string;
+        title?: string;
+        slug?: Slug;
+        parent?: PageReference;
+        template?: "default" | "landing";
+        hideFooter?: boolean;
+        sections?: Array<
+          {
+            _key: string;
+          } & LayoutBox
+        >;
+        seo?: Seo;
+        wpId?: number;
+      }
+    | {
+        _id: "siteSettings";
+        _type: "popup";
+        _createdAt: string;
+        _updatedAt: string;
+        _rev: string;
+        title?: string;
+        sections?: Array<
+          {
+            _key: string;
+          } & LayoutBox
+        >;
+        width?: string;
+        triggerSelector?: string;
+        preventScrolling?: boolean;
+        closeOnOverlayClick?: boolean;
+        wpId?: number;
+      }
+    | {
+        _id: "siteSettings";
+        _type: "portfolio";
+        _createdAt: string;
+        _updatedAt: string;
+        _rev: string;
+        title?: string;
+        slug?: Slug;
+        coverImage?: AltImage;
+        categories?: Array<
+          {
+            _key: string;
+          } & PortfolioCategoryReference
+        >;
+        gallery?: Array<
+          {
+            _key: string;
+          } & AltImage
+        >;
+        externalLink?: Link;
+        sections?: Array<
+          {
+            _key: string;
+          } & LayoutBox
+        >;
+        galleryStyle?: "grid" | "masonry";
+        columns?: number;
+        seo?: Seo;
+        wpId?: number;
+      }
+    | {
+        _id: "siteSettings";
+        _type: "portfolioCategory";
+        _createdAt: string;
+        _updatedAt: string;
+        _rev: string;
+        title?: string;
+        slug?: Slug;
+        wpId?: number;
+      }
+    | {
+        _id: "siteSettings";
+        _type: "redirect";
+        _createdAt: string;
+        _updatedAt: string;
+        _rev: string;
+        from?: string;
+        to?: string;
+        permanent?: boolean;
+      }
+    | {
+        _id: "siteSettings";
+        _type: "sanity.fileAsset";
+        _createdAt: string;
+        _updatedAt: string;
+        _rev: string;
+        originalFilename?: string;
+        label?: string;
+        title?: string;
+        description?: string;
+        altText?: string;
+        sha1hash?: string;
+        extension?: string;
+        mimeType?: string;
+        size?: number;
+        assetId?: string;
+        uploadId?: string;
+        path?: string;
+        url?: string;
+        source?: SanityAssetSourceData;
+      }
+    | {
+        _id: "siteSettings";
+        _type: "sanity.imageAsset";
+        _createdAt: string;
+        _updatedAt: string;
+        _rev: string;
+        originalFilename?: string;
+        label?: string;
+        title?: string;
+        description?: string;
+        altText?: string;
+        sha1hash?: string;
+        extension?: string;
+        mimeType?: string;
+        size?: number;
+        assetId?: string;
+        uploadId?: string;
+        path?: string;
+        url?: string;
+        metadata?: SanityImageMetadata;
+        source?: SanityAssetSourceData;
+      }
+    | {
+        _id: "siteSettings";
+        _type: "siteSettings";
+        _createdAt: string;
+        _updatedAt: string;
+        _rev: string;
+        siteName?: string;
+        logo?: {
+          asset?: SanityImageAssetReference;
+          media?: unknown;
+          hotspot?: SanityImageHotspot;
+          crop?: SanityImageCrop;
+          _type: "image";
+        };
+        homepage?: PageReference;
+        tagline?: string;
+        portfolioMenu?: NavigationReference;
+        preloader?: {
+          show?: boolean;
+          staticWord?: string;
+          words?: Array<string>;
+        };
+        socials?: Array<{
+          label?: string;
+          icon?: string;
+          url?: string;
+          _type: "social";
+          _key: string;
+        }>;
+        seo?: Seo;
+      }
+    | {
+        _id: "siteSettings";
+        _type: "system.release";
+        _createdAt: string;
+        _updatedAt: string;
+        _rev: string;
+        name?: string;
+        state?:
+          | "active"
+          | "archived"
+          | "archiving"
+          | "published"
+          | "publishing"
+          | "scheduled"
+          | "scheduling"
+          | "unarchiving";
+        error?: {
+          message?: string;
+        };
+        publishAt?: string;
+        publishedAt?: string;
+        metadata?: SanityReleaseMetadata;
+        finalDocumentStates?: Array<{
+          id?: string;
+          _key: string;
+        }>;
+        userId?: string;
+      }
+    | null;
+  header:
+    | {
+        _id: "header";
+        _type: "album";
+        _createdAt: string;
+        _updatedAt: string;
+        _rev: string;
+        title?: string;
+        cover?: AltImage;
+        artist?: string;
+        tracks?: Array<{
+          title?: string;
+          file?: {
+            asset?: SanityFileAssetReference;
+            media?: unknown;
+            _type: "file";
+          };
+          url?: string;
+          duration?: string;
+          _type: "track";
+          _key: string;
+        }>;
+        releaseDate?: string;
+        allowDownload?: boolean;
+        links?: Array<{
+          label?: string;
+          url?: string;
+          _type: "albumLink";
+          _key: string;
+        }>;
+        wpId?: number;
+      }
+    | {
+        _id: "header";
+        _type: "footer";
+        _createdAt: string;
+        _updatedAt: string;
+        _rev: string;
+        sections?: Array<
+          {
+            _key: string;
+          } & LayoutBox
+        >;
+        wpId?: number;
+      }
+    | {
+        _id: "header";
+        _type: "header";
+        _createdAt: string;
+        _updatedAt: string;
+        _rev: string;
+        logoText?: string;
+        navigation?: NavigationReference;
+        sidebarToggle?: boolean;
+        sidebarWord?: string;
+        sidebarLogo?: AltImage;
+        sidebarMenuTitle?: string;
+        sidebarSocialTitle?: string;
+        sidebarSocials?: Array<{
+          label?: string;
+          icon?: string;
+          url?: string;
+          _type: "social";
+          _key: string;
+        }>;
+        position?: "fixed" | "static";
+        menuHoverStyle?: string;
+        submenuBorderColor?: string;
+        sections?: Array<
+          {
+            _key: string;
+          } & LayoutBox
+        >;
+        wpId?: number;
+      }
+    | {
+        _id: "header";
+        _type: "navigation";
+        _createdAt: string;
+        _updatedAt: string;
+        _rev: string;
+        title?: string;
+        items?: Array<{
+          label?: string;
+          link?: Link;
+          children?: Array<{
+            label?: string;
+            link?: Link;
+            _type: "navSubItem";
+            _key: string;
+          }>;
+          _type: "navItem";
+          _key: string;
+        }>;
+        wpId?: number;
+      }
+    | {
+        _id: "header";
+        _type: "page";
+        _createdAt: string;
+        _updatedAt: string;
+        _rev: string;
+        title?: string;
+        slug?: Slug;
+        parent?: PageReference;
+        template?: "default" | "landing";
+        hideFooter?: boolean;
+        sections?: Array<
+          {
+            _key: string;
+          } & LayoutBox
+        >;
+        seo?: Seo;
+        wpId?: number;
+      }
+    | {
+        _id: "header";
+        _type: "popup";
+        _createdAt: string;
+        _updatedAt: string;
+        _rev: string;
+        title?: string;
+        sections?: Array<
+          {
+            _key: string;
+          } & LayoutBox
+        >;
+        width?: string;
+        triggerSelector?: string;
+        preventScrolling?: boolean;
+        closeOnOverlayClick?: boolean;
+        wpId?: number;
+      }
+    | {
+        _id: "header";
+        _type: "portfolio";
+        _createdAt: string;
+        _updatedAt: string;
+        _rev: string;
+        title?: string;
+        slug?: Slug;
+        coverImage?: AltImage;
+        categories?: Array<
+          {
+            _key: string;
+          } & PortfolioCategoryReference
+        >;
+        gallery?: Array<
+          {
+            _key: string;
+          } & AltImage
+        >;
+        externalLink?: Link;
+        sections?: Array<
+          {
+            _key: string;
+          } & LayoutBox
+        >;
+        galleryStyle?: "grid" | "masonry";
+        columns?: number;
+        seo?: Seo;
+        wpId?: number;
+      }
+    | {
+        _id: "header";
+        _type: "portfolioCategory";
+        _createdAt: string;
+        _updatedAt: string;
+        _rev: string;
+        title?: string;
+        slug?: Slug;
+        wpId?: number;
+      }
+    | {
+        _id: "header";
+        _type: "redirect";
+        _createdAt: string;
+        _updatedAt: string;
+        _rev: string;
+        from?: string;
+        to?: string;
+        permanent?: boolean;
+      }
+    | {
+        _id: "header";
+        _type: "sanity.fileAsset";
+        _createdAt: string;
+        _updatedAt: string;
+        _rev: string;
+        originalFilename?: string;
+        label?: string;
+        title?: string;
+        description?: string;
+        altText?: string;
+        sha1hash?: string;
+        extension?: string;
+        mimeType?: string;
+        size?: number;
+        assetId?: string;
+        uploadId?: string;
+        path?: string;
+        url?: string;
+        source?: SanityAssetSourceData;
+      }
+    | {
+        _id: "header";
+        _type: "sanity.imageAsset";
+        _createdAt: string;
+        _updatedAt: string;
+        _rev: string;
+        originalFilename?: string;
+        label?: string;
+        title?: string;
+        description?: string;
+        altText?: string;
+        sha1hash?: string;
+        extension?: string;
+        mimeType?: string;
+        size?: number;
+        assetId?: string;
+        uploadId?: string;
+        path?: string;
+        url?: string;
+        metadata?: SanityImageMetadata;
+        source?: SanityAssetSourceData;
+      }
+    | {
+        _id: "header";
+        _type: "siteSettings";
+        _createdAt: string;
+        _updatedAt: string;
+        _rev: string;
+        siteName?: string;
+        logo?: {
+          asset?: SanityImageAssetReference;
+          media?: unknown;
+          hotspot?: SanityImageHotspot;
+          crop?: SanityImageCrop;
+          _type: "image";
+        };
+        homepage?: PageReference;
+        tagline?: string;
+        portfolioMenu?: NavigationReference;
+        preloader?: {
+          show?: boolean;
+          staticWord?: string;
+          words?: Array<string>;
+        };
+        socials?: Array<{
+          label?: string;
+          icon?: string;
+          url?: string;
+          _type: "social";
+          _key: string;
+        }>;
+        seo?: Seo;
+      }
+    | {
+        _id: "header";
+        _type: "system.release";
+        _createdAt: string;
+        _updatedAt: string;
+        _rev: string;
+        name?: string;
+        state?:
+          | "active"
+          | "archived"
+          | "archiving"
+          | "published"
+          | "publishing"
+          | "scheduled"
+          | "scheduling"
+          | "unarchiving";
+        error?: {
+          message?: string;
+        };
+        publishAt?: string;
+        publishedAt?: string;
+        metadata?: SanityReleaseMetadata;
+        finalDocumentStates?: Array<{
+          id?: string;
+          _key: string;
+        }>;
+        userId?: string;
+      }
+    | null;
+  footer:
+    | {
+        _id: "footer";
+        _type: "album";
+        _createdAt: string;
+        _updatedAt: string;
+        _rev: string;
+        title?: string;
+        cover?: AltImage;
+        artist?: string;
+        tracks?: Array<{
+          title?: string;
+          file?: {
+            asset?: SanityFileAssetReference;
+            media?: unknown;
+            _type: "file";
+          };
+          url?: string;
+          duration?: string;
+          _type: "track";
+          _key: string;
+        }>;
+        releaseDate?: string;
+        allowDownload?: boolean;
+        links?: Array<{
+          label?: string;
+          url?: string;
+          _type: "albumLink";
+          _key: string;
+        }>;
+        wpId?: number;
+      }
+    | {
+        _id: "footer";
+        _type: "footer";
+        _createdAt: string;
+        _updatedAt: string;
+        _rev: string;
+        sections?: Array<
+          {
+            _key: string;
+          } & LayoutBox
+        >;
+        wpId?: number;
+      }
+    | {
+        _id: "footer";
+        _type: "header";
+        _createdAt: string;
+        _updatedAt: string;
+        _rev: string;
+        logoText?: string;
+        navigation?: NavigationReference;
+        sidebarToggle?: boolean;
+        sidebarWord?: string;
+        sidebarLogo?: AltImage;
+        sidebarMenuTitle?: string;
+        sidebarSocialTitle?: string;
+        sidebarSocials?: Array<{
+          label?: string;
+          icon?: string;
+          url?: string;
+          _type: "social";
+          _key: string;
+        }>;
+        position?: "fixed" | "static";
+        menuHoverStyle?: string;
+        submenuBorderColor?: string;
+        sections?: Array<
+          {
+            _key: string;
+          } & LayoutBox
+        >;
+        wpId?: number;
+      }
+    | {
+        _id: "footer";
+        _type: "navigation";
+        _createdAt: string;
+        _updatedAt: string;
+        _rev: string;
+        title?: string;
+        items?: Array<{
+          label?: string;
+          link?: Link;
+          children?: Array<{
+            label?: string;
+            link?: Link;
+            _type: "navSubItem";
+            _key: string;
+          }>;
+          _type: "navItem";
+          _key: string;
+        }>;
+        wpId?: number;
+      }
+    | {
+        _id: "footer";
+        _type: "page";
+        _createdAt: string;
+        _updatedAt: string;
+        _rev: string;
+        title?: string;
+        slug?: Slug;
+        parent?: PageReference;
+        template?: "default" | "landing";
+        hideFooter?: boolean;
+        sections?: Array<
+          {
+            _key: string;
+          } & LayoutBox
+        >;
+        seo?: Seo;
+        wpId?: number;
+      }
+    | {
+        _id: "footer";
+        _type: "popup";
+        _createdAt: string;
+        _updatedAt: string;
+        _rev: string;
+        title?: string;
+        sections?: Array<
+          {
+            _key: string;
+          } & LayoutBox
+        >;
+        width?: string;
+        triggerSelector?: string;
+        preventScrolling?: boolean;
+        closeOnOverlayClick?: boolean;
+        wpId?: number;
+      }
+    | {
+        _id: "footer";
+        _type: "portfolio";
+        _createdAt: string;
+        _updatedAt: string;
+        _rev: string;
+        title?: string;
+        slug?: Slug;
+        coverImage?: AltImage;
+        categories?: Array<
+          {
+            _key: string;
+          } & PortfolioCategoryReference
+        >;
+        gallery?: Array<
+          {
+            _key: string;
+          } & AltImage
+        >;
+        externalLink?: Link;
+        sections?: Array<
+          {
+            _key: string;
+          } & LayoutBox
+        >;
+        galleryStyle?: "grid" | "masonry";
+        columns?: number;
+        seo?: Seo;
+        wpId?: number;
+      }
+    | {
+        _id: "footer";
+        _type: "portfolioCategory";
+        _createdAt: string;
+        _updatedAt: string;
+        _rev: string;
+        title?: string;
+        slug?: Slug;
+        wpId?: number;
+      }
+    | {
+        _id: "footer";
+        _type: "redirect";
+        _createdAt: string;
+        _updatedAt: string;
+        _rev: string;
+        from?: string;
+        to?: string;
+        permanent?: boolean;
+      }
+    | {
+        _id: "footer";
+        _type: "sanity.fileAsset";
+        _createdAt: string;
+        _updatedAt: string;
+        _rev: string;
+        originalFilename?: string;
+        label?: string;
+        title?: string;
+        description?: string;
+        altText?: string;
+        sha1hash?: string;
+        extension?: string;
+        mimeType?: string;
+        size?: number;
+        assetId?: string;
+        uploadId?: string;
+        path?: string;
+        url?: string;
+        source?: SanityAssetSourceData;
+      }
+    | {
+        _id: "footer";
+        _type: "sanity.imageAsset";
+        _createdAt: string;
+        _updatedAt: string;
+        _rev: string;
+        originalFilename?: string;
+        label?: string;
+        title?: string;
+        description?: string;
+        altText?: string;
+        sha1hash?: string;
+        extension?: string;
+        mimeType?: string;
+        size?: number;
+        assetId?: string;
+        uploadId?: string;
+        path?: string;
+        url?: string;
+        metadata?: SanityImageMetadata;
+        source?: SanityAssetSourceData;
+      }
+    | {
+        _id: "footer";
+        _type: "siteSettings";
+        _createdAt: string;
+        _updatedAt: string;
+        _rev: string;
+        siteName?: string;
+        logo?: {
+          asset?: SanityImageAssetReference;
+          media?: unknown;
+          hotspot?: SanityImageHotspot;
+          crop?: SanityImageCrop;
+          _type: "image";
+        };
+        homepage?: PageReference;
+        tagline?: string;
+        portfolioMenu?: NavigationReference;
+        preloader?: {
+          show?: boolean;
+          staticWord?: string;
+          words?: Array<string>;
+        };
+        socials?: Array<{
+          label?: string;
+          icon?: string;
+          url?: string;
+          _type: "social";
+          _key: string;
+        }>;
+        seo?: Seo;
+      }
+    | {
+        _id: "footer";
+        _type: "system.release";
+        _createdAt: string;
+        _updatedAt: string;
+        _rev: string;
+        name?: string;
+        state?:
+          | "active"
+          | "archived"
+          | "archiving"
+          | "published"
+          | "publishing"
+          | "scheduled"
+          | "scheduling"
+          | "unarchiving";
+        error?: {
+          message?: string;
+        };
+        publishAt?: string;
+        publishedAt?: string;
+        metadata?: SanityReleaseMetadata;
+        finalDocumentStates?: Array<{
+          id?: string;
+          _key: string;
+        }>;
+        userId?: string;
+      }
+    | null;
+  navigations: Array<{
+    _id: string;
+    _type: "navigation";
+    _createdAt: string;
+    _updatedAt: string;
+    _rev: string;
+    title?: string;
+    items?: Array<{
+      label?: string;
+      link?: Link;
+      children?: Array<{
+        label?: string;
+        link?: Link;
+        _type: "navSubItem";
+        _key: string;
+      }>;
+      _type: "navItem";
+      _key: string;
+    }>;
+    wpId?: number;
+  }>;
+  popups: Array<{
+    _id: string;
+    _type: "popup";
+    _createdAt: string;
+    _updatedAt: string;
+    _rev: string;
+    title?: string;
+    sections?: Array<
+      {
+        _key: string;
+      } & LayoutBox
+    >;
+    width?: string;
+    triggerSelector?: string;
+    preventScrolling?: boolean;
+    closeOnOverlayClick?: boolean;
+    wpId?: number;
+  }>;
+  portfolios: Array<{
+    _id: string;
+    title: string | null;
+    slug: string | null;
+    coverImage: AltImage | null;
+    categories: Array<
+      {
+        _key: string;
+      } & PortfolioCategoryReference
+    > | null;
+    externalLink: Link | null;
+    gallery: Array<
+      {
+        _key: string;
+      } & AltImage
+    > | null;
+    wpId: number | null;
+  }>;
+  categories: Array<{
+    _id: string;
+    title: string | null;
+    slug: string | null;
+    wpId: number | null;
+  }>;
+  albums: Array<{
+    _id: string;
+    _type: "album";
+    _createdAt: string;
+    _updatedAt: string;
+    _rev: string;
+    title?: string;
+    cover?: AltImage;
+    artist?: string;
+    tracks?: Array<{
+      title?: string;
+      file?: {
+        asset?: SanityFileAssetReference;
+        media?: unknown;
+        _type: "file";
+      };
+      url?: string;
+      duration?: string;
+      _type: "track";
+      _key: string;
+    }>;
+    releaseDate?: string;
+    allowDownload?: boolean;
+    links?: Array<{
+      label?: string;
+      url?: string;
+      _type: "albumLink";
+      _key: string;
+    }>;
+    wpId?: number;
+  }>;
+};
+
+// Source: ../web/src/sanity/queries.ts
 // Variable: PAGES_QUERY
 // Query: *[_type == "page" && defined(slug.current)] | order(title asc){ _id, title, "slug": slug.current }
 export type PAGES_QUERY_RESULT = Array<{
@@ -988,21 +2276,13 @@ export type PAGES_QUERY_RESULT = Array<{
   slug: string;
 }>;
 
-// Source: ../web/src/sanity/queries.ts
-// Variable: PAGE_QUERY
-// Query: *[_type == "page" && slug.current == $slug][0]{ _id, title, body, seo }
-export type PAGE_QUERY_RESULT = {
-  _id: string;
-  title: string | null;
-  body: null;
-  seo: Seo | null;
-} | null;
-
 // Query TypeMap
 declare global {
   interface SanityQueries {
+    '{\n  "docs": *[_type in ["page", "portfolio", "portfolioCategory"] && defined(slug.current) && !(_id in path("drafts.**"))]{\n    _id, _type, "slug": slug.current,\n    "p1": parent->slug.current, "p2": parent->parent->slug.current, "p3": parent->parent->parent->slug.current\n  },\n  "home": *[_id == "siteSettings"][0].homepage._ref\n}': ROUTES_QUERY_RESULT;
+    "*[_id == $id][0]": DOC_QUERY_RESULT;
+    '{\n  "settings": *[_id == "siteSettings"][0],\n  "header": *[_id == "header"][0],\n  "footer": *[_id == "footer"][0],\n  "navigations": *[_type == "navigation" && !(_id in path("drafts.**"))],\n  "popups": *[_type == "popup" && !(_id in path("drafts.**"))],\n  "portfolios": *[_type == "portfolio" && !(_id in path("drafts.**"))]{\n    _id, title, "slug": slug.current, coverImage, categories, externalLink, gallery, wpId\n  },\n  "categories": *[_type == "portfolioCategory" && !(_id in path("drafts.**"))]{_id, title, "slug": slug.current, wpId},\n  "albums": *[_type == "album" && !(_id in path("drafts.**"))]\n}': GLOBALS_QUERY_RESULT;
     '*[_type == "page" && defined(slug.current)] | order(title asc){ _id, title, "slug": slug.current }': PAGES_QUERY_RESULT;
-    '*[_type == "page" && slug.current == $slug][0]{ _id, title, body, seo }': PAGE_QUERY_RESULT;
   }
 }
 // Lets @sanity/client releases that predate the global registry read it too

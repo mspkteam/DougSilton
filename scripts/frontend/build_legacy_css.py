@@ -1,6 +1,8 @@
 """Bundle the live site's stylesheets (theme Novo, Elementor, PT Addons, JetElements, JetFormBuilder, JetPopup)
 into web/public/legacy/site.css, in the exact order the live <head> loads them, plus the inline <style> blocks
-(global styles, Additional CSS, Novo dynamic CSS). Per-page Elementor CSS (post-<id>.css) is NOT bundled: it is
+(global styles, Additional CSS, Novo dynamic CSS). Elementor loads widget stylesheets only on pages that use the
+widget (in <head> or <body>), so stylesheets from every cached page are added too: head ones where per-page CSS sits,
+body ones after the head (as on live). Per-page Elementor CSS (post-<id>.css) is NOT bundled: it is
 generated from Sanity fields at render time. Fonts and images referenced by url() are copied next to it; files
 missing from the cache are fetched once from the live site (public assets) or Google Fonts (self-hosted).
 
@@ -17,7 +19,31 @@ STAGING = "https://awais.mssoftsites.com/dougsilton/"
 UA = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/124 Safari/537.36"}
 # inline blocks that depend on Elementor/WP JS we do not ship (lazy-load background hiding)
 SKIP_INLINE = re.compile(r"e-lazyloaded")
-SKIP_LINK = re.compile(r"/uploads/elementor/css/post-(?!7\.css)\d+\.css|fonts\.googleapis\.com")
+# Roboto / Roboto Slab: on live their url()s point to a dead staging host, so visitors get the fallback sans-serif.
+# Not bundled, to match what the live site actually shows (owner may opt in later; see docs/DECISIONS.md).
+SKIP_LINK = re.compile(r"/uploads/elementor/css/post-(?!7\.css)\d+\.css|fonts\.googleapis\.com|/google-fonts/css/(montserrat|roboto|robotoslab)\.css")
+LINK_RE = re.compile(r"<link[^>]+rel=['\"]stylesheet['\"][^>]*>")
+
+
+def href_of(tag):
+    return re.search(r"href=['\"]([^'\"]+)", tag).group(1)
+
+
+def other_pages():
+    """Stylesheet hrefs used by any cached page but not by the home <head>, split by where they load."""
+    home = HTML.read_text(encoding="utf-8", errors="replace")
+    seen = {href_of(t).split("?")[0] for t in LINK_RE.findall(home[: home.find("</head>")])}
+    head, body = [], []
+    for f in sorted(HTML.parent.glob("*.html")):
+        h = f.read_text(encoding="utf-8", errors="replace")
+        i = h.find("</head>")
+        for where, chunk in ((head, h[:i]), (body, h[i:])):
+            for t in LINK_RE.findall(chunk):
+                href = href_of(t)
+                key = href.split("?")[0]
+                if key not in seen and not SKIP_LINK.search(href):
+                    seen.add(key); where.append(href)
+    return head, body
 
 
 def fetch(url, dest):
@@ -116,12 +142,25 @@ def widget_globals(report):
     return "\n".join(out)
 
 
+def add_link(href, parts, report, note=""):
+    path = href.replace(SITE, "").split("?")[0].lstrip("/")
+    src = CACHE / path
+    if not src.exists() and not fetch(f"{SITE}/{path}", src):
+        report["missing"].add(path)
+        return
+    css = src.read_text(encoding="utf-8", errors="replace")
+    parts.append(f"/* {path}{' (' + note + ')' if note else ''} */\n" + rewrite_urls(css, str(pathlib.PurePosixPath(path).parent), report))
+    report["files"] += 1
+
+
 def main():
     OUT.mkdir(parents=True, exist_ok=True)
     head = HTML.read_text(encoding="utf-8", errors="replace")
     head = head[: head.find("</head>")]
     report = {"external": set(), "missing": set(), "files": 0, "inline": 0}
     parts = []
+    extra_head, extra_body = other_pages()
+    report["extra_head"], report["extra_body"] = len(extra_head), len(extra_body)
     for m in re.finditer(r"<link[^>]+rel=['\"]stylesheet['\"][^>]*>|<style([^>]*)>(.*?)</style>", head, re.S):
         tag = m.group(0)
         if tag.startswith("<link"):
@@ -129,16 +168,12 @@ def main():
             if SKIP_LINK.search(href):
                 if "/elementor/css/post-" in href and not report.get("globals"):
                     parts.append("/* elementor widget defaults (kit globals, from post-*.css) */\n" + widget_globals(report))
+                    for h in extra_head:
+                        add_link(h, parts, report, "head of other pages")
                 if "googleapis" in href:
                     parts.append("/* Montserrat (self-hosted) */\n" + google_fonts(report))
                 continue
-            path = href.replace(SITE, "").split("?")[0].lstrip("/")
-            src = CACHE / path
-            if not src.exists() and not fetch(f"{SITE}/{path}", src):
-                report["missing"].add(path); continue
-            css = src.read_text(encoding="utf-8", errors="replace")
-            parts.append(f"/* {path} */\n" + rewrite_urls(css, str(pathlib.PurePosixPath(path).parent), report))
-            report["files"] += 1
+            add_link(href, parts, report)
         else:
             body = m.group(2)
             if SKIP_INLINE.search(body):
@@ -146,6 +181,8 @@ def main():
             sid = (re.search(r"id=['\"]([^'\"]+)", m.group(1) or "") or [None, "inline"])[1]
             parts.append(f"/* inline: {sid} */\n" + rewrite_urls(body, "", report))
             report["inline"] += 1
+    for h in extra_body:
+        add_link(h, parts, report, "body of live pages")
     (OUT / "site.css").write_text("\n".join(parts), encoding="utf-8")
     print({k: (sorted(v) if isinstance(v, set) else v) for k, v in report.items()})
 

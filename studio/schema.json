@@ -1449,6 +1449,13 @@
           },
           "optional": true
         },
+        "calendarEmbedUrl": {
+          "type": "objectAttribute",
+          "value": {
+            "type": "string"
+          },
+          "optional": true
+        },
         "about": {
           "type": "objectAttribute",
           "value": {
@@ -2683,6 +2690,13 @@
           },
           "optional": true
         },
+        "plain": {
+          "type": "objectAttribute",
+          "value": {
+            "type": "boolean"
+          },
+          "optional": true
+        },
         "color": {
           "type": "objectAttribute",
           "value": {
@@ -3692,6 +3706,14 @@
         },
         "optional": true
       },
+      "portfolioMenu": {
+        "type": "objectAttribute",
+        "value": {
+          "type": "inline",
+          "name": "navigation.reference"
+        },
+        "optional": true
+      },
       "preloader": {
         "type": "objectAttribute",
         "value": {
@@ -4209,6 +4231,27 @@
         },
         "optional": true
       },
+      "triggerSelector": {
+        "type": "objectAttribute",
+        "value": {
+          "type": "string"
+        },
+        "optional": true
+      },
+      "preventScrolling": {
+        "type": "objectAttribute",
+        "value": {
+          "type": "boolean"
+        },
+        "optional": true
+      },
+      "closeOnOverlayClick": {
+        "type": "objectAttribute",
+        "value": {
+          "type": "boolean"
+        },
+        "optional": true
+      },
       "wpId": {
         "type": "objectAttribute",
         "value": {
@@ -4693,6 +4736,13 @@
               "value": "default"
             }
           ]
+        },
+        "optional": true
+      },
+      "hideFooter": {
+        "type": "objectAttribute",
+        "value": {
+          "type": "boolean"
         },
         "optional": true
       },

@@ -362,20 +362,43 @@ def portable(src, seed):
 
 # ---------------------------------------------------------------- widgets
 def w_heading(s, n):
-    return {"_type": "heading", "text": s.get("title"), "level": s.get("header_size") or "h2", "link": link(s.get("link")),
+    # heading titles are HTML on live: decode entities (&amp; -> &); tags like <br> are rendered by the frontend
+    return {"_type": "heading", "text": html.unescape(s.get("title") or "") or None, "level": s.get("header_size") or "h2", "link": link(s.get("link")),
             "variant": "standard", "color": glob(s, "title_color"), "hoverColor": glob(s, "title_hover_color"),
             "typography": typo(s), "align": resp(s, "align")}
 
 
 def w_yprm_heading(s, n):
-    return {"_type": "heading", "text": s.get("heading"), "level": s.get("heading_size") or "h2", "variant": "novo",
+    return {"_type": "heading", "text": html.unescape(s.get("heading") or "") or None, "level": s.get("heading_size") or "h2", "variant": "novo",
             "decor": s.get("decor_type"), "color": glob(s, "title_color") or glob(s, "color"),
             "description": portable(s.get("editor"), n["id"]), "typography": typo(s),
             "descriptionTypography": typo(s, "desc_typography"), "align": resp(s, "align")}
 
 
+def texturize(t):
+    """Subset of WordPress wptexturize() as applied on live to text-editor content and post titles:
+    ' - ' -> en dash, '---'/' -- ' -> em dash, '--' -> en dash, '...' -> ellipsis, apostrophes -> right single quote."""
+    if not t:
+        return t
+    t = t.replace("---", "\u2014").replace(" -- ", " \u2014 ").replace("--", "\u2013").replace(" - ", " \u2013 ")
+    t = t.replace("...", "\u2026")
+    t = re.sub(r"(?<=\w)'(?=\w)", "\u2019", t)  # don't -> don’t, Bart's -> Bart’s
+    return t
+
+
+def texturize_pt(blocks):
+    for b in blocks or []:
+        for c in b.get("children", []):
+            if c.get("text"):
+                c["text"] = texturize(c["text"])
+    return blocks
+
+
 def w_text(s, n):
-    return {"_type": "textBlock", "content": portable(s.get("editor"), n["id"]), "color": glob(s, "text_color"),
+    ed = s.get("editor") or ""
+    # live renders editor HTML as-is: no <p> in the source means bare text without paragraph margins
+    return {"_type": "textBlock", "content": texturize_pt(portable(ed, n["id"])), "plain": True if ed.strip() and "<p" not in ed.lower() else None,
+            "color": glob(s, "text_color"),
             "typography": typo(s), "align": resp(s, "align")}
 
 
@@ -510,7 +533,9 @@ def w_banner(s, n):
             for i, c in enumerate(s.get("category_items_list") or [])]
     socials = [{"_type": "bannerSocial", "_key": c.get("_id") or key(n["id"], "s", i), "icon": icon(c.get("social_icon")),
                 "url": (c.get("link") or {}).get("url")} for i, c in enumerate(s.get("social_items_list") or [])] if s.get("social_buttons") != "off" else []
-    return {"_type": "banner", "slides": slides, "about": about, "categoriesLabel": s.get("categories_label"), "categories": cats,
+    # WPCode snippet 5016 replaces the first `.banner-categories .item` with this public Google Calendar embed
+    cal = "https://calendar.google.com/calendar/embed?src=kn1ve5j1vffvhv38pqlgkas5gs%40group.calendar.google.com&ctz=America%2FLos_Angeles"
+    return {"_type": "banner", "slides": slides, "calendarEmbedUrl": cal if cats else None, "about": about, "categoriesLabel": s.get("categories_label"), "categories": cats,
             "socials": socials, "dotsPosition": s.get("dots_position"), "externalIndent": s.get("external_indent") == "on" or None,
             "aboutHeadingTypography": typo(s, "about_text_heading_typo")}
 
@@ -732,7 +757,8 @@ def main(write):
                    max(case when m.meta_key='pt_portfolio_layout' then m.meta_value end),
                    max(case when m.meta_key='pt_portfolio_columns' then m.meta_value end),
                    max(case when m.meta_key='external_link' then m.meta_value end),
-                   max(case when m.meta_key='_wp_page_template' then m.meta_value end)
+                   max(case when m.meta_key='_wp_page_template' then m.meta_value end),
+                   max(case when m.meta_key='footer' then m.meta_value end)
             from wordpress.posts p left join wordpress.postmeta m on m.post_id=p."ID"
             where p.post_status='publish' and p.post_type in ('page','pt-portfolio','jet-popup','yprm_footer_builder')
             group by p."ID" order by p."ID" """)
@@ -770,15 +796,16 @@ def main(write):
             CTX.paths[f"/pt-portfolio/{r[3]}/"] = f"wp-portfolio-{r[0]}"
     CTX.paths["/"] = f"wp-page-{front}"
 
-    for pid, ptype, title, slug, parent, order, edata, thumb, gal, layout, cols, ext, tpl in rows:
+    for pid, ptype, title, slug, parent, order, edata, thumb, gal, layout, cols, ext, tpl, footer_opt in rows:
         tree = convert(json.loads(edata)) if edata else []
         if ptype == "page":
             url = SITE + ("/" if pid == front else page_path(pid))
             if not edata:
                 warn(f"page {pid} {slug} has no Elementor data")
-            docs.append(clean({"_id": f"wp-page-{pid}", "_type": "page", "title": html.unescape(title), "slug": {"_type": "slug", "current": slug},
+            docs.append(clean({"_id": f"wp-page-{pid}", "_type": "page", "title": texturize(html.unescape(title)), "slug": {"_type": "slug", "current": slug},
                                "parent": {"_type": "reference", "_ref": f"wp-page-{parent}"} if parent and parent in by_id else None,
                                "template": "landing" if tpl == "template-landing.php" else "default",
+                               "hideFooter": True if footer_opt == "disabled" else None,  # Novo page option
                                "sections": tree, "seo": seo_for(url, pages_live), "wpId": pid}))
             if url not in pages_live:
                 warn(f"page {slug} not found in live scrape ({url})")
@@ -791,7 +818,7 @@ def main(write):
                     im["_key"] = key(pid, i, aid); photos.append(im)
                 else:
                     warn(f"portfolio {slug}: gallery attachment {aid} unresolved")
-            docs.append(clean({"_id": f"wp-portfolio-{pid}", "_type": "portfolio", "title": html.unescape(title), "slug": {"_type": "slug", "current": slug},
+            docs.append(clean({"_id": f"wp-portfolio-{pid}", "_type": "portfolio", "title": texturize(html.unescape(title)), "slug": {"_type": "slug", "current": slug},
                                "coverImage": image(int(thumb)) if thumb and thumb.isdigit() else None,
                                "categories": refs(post_cats.get(pid, []), "wp-category", pid), "gallery": photos, "sections": tree,
                                "galleryStyle": layout, "columns": int(cols) if cols and cols.isdigit() else None,
@@ -879,6 +906,8 @@ def main(write):
     words = [theme.get(f"preloader_dinamic_word_{i}") for i in range(1, 6)]
     docs.append(clean({"_id": "siteSettings", "_type": "siteSettings", "siteName": opt["blogname"], "tagline": opt["blogdescription"],
                        "homepage": {"_type": "reference", "_ref": f"wp-page-{front}"},
+                       # WPCode snippet 8543 injects nav menu 47 after the title on single portfolio pages
+                       "portfolioMenu": {"_type": "reference", "_ref": "wp-navigation-47", "_weak": True},
                        "preloader": {"show": theme.get("preloader_show") == "true", "staticWord": theme.get("preloader_static_word"),
                                      "words": list(dict.fromkeys(w for w in words if w))}}))
     if any(theme.get(f"social_link{i}") == "#" for i in range(1, 8)):

@@ -9,9 +9,11 @@ import {Sections} from '@/render/Sections'
 import type {Node, PortfolioLite, SanityImage} from '@/render/types'
 import {getDoc, getRoutes} from '@/sanity/fetch'
 import {BLOCKS} from '@/render/blocks'
+import {linkProps} from '@/render/link'
+import type {RenderCtx} from '@/render/types'
 
 type Params = {params: Promise<{path?: string[]}>}
-type PageDoc = {_id: string; _type: string; title: string; template?: string; sections?: Node[]; seo?: {title?: string; description?: string; noIndex?: boolean}; wpId?: number; gallery?: SanityImage[]}
+type PageDoc = {_id: string; _type: string; title: string; template?: string; hideFooter?: boolean; sections?: Node[]; seo?: {title?: string; description?: string; noIndex?: boolean}; wpId?: number; gallery?: SanityImage[]}
 
 const toPath = (segs?: string[]) => (segs?.length ? `/${segs.map(decodeURIComponent).join('/')}/` : '/')
 
@@ -42,6 +44,29 @@ export async function generateMetadata({params}: Params): Promise<Metadata> {
     robots: doc.seo?.noIndex ? {index: false} : {'max-image-preview': 'large'},
     openGraph: {title: doc.title, type: 'website', locale: 'en_US', siteName: site},
   }
+}
+
+/** WPCode snippet 8543 on live: a menu (wp_nav_menu markup) appended inside the portfolio title. */
+function PortfolioMenu({id, ctx}: {id?: string; ctx: Omit<RenderCtx, 'scope'>}) {
+  const nav = id ? ctx.navigations[id] : undefined
+  if (!nav?.items?.length) return null
+  return (
+    <div className="elementor-element elementor-element-fc5b1eb elementor-widget-mobile__width-inherit elementor-widget elementor-widget-jet-mega-menu" data-id="fc5b1eb" data-element_type="widget" data-widget_type="jet-mega-menu.default">
+      <div className="elementor-widget-container">
+        <div className="jet-mega-menu jet-mega-menu--layout-horizontal jet-mega-menu--sub-position-right jet-mega-menu--dropdown-layout-default jet-mega-menu--dropdown-position-right jet-mega-menu--animation-none jet-mega-menu--location-elementor jet-mega-menu--fill-svg-icons jet-mega-menu--inited">
+          <nav className="jet-mega-menu-container" aria-label="Main nav">
+            <ul className="jet-mega-menu-list">
+              {nav.items.map((it) => (
+                <li key={it._key} className={`menu-item menu-item-type-post_type menu-item-object-page menu-item-${it._key}`}>
+                  <a {...linkProps(it.link, {...ctx, scope: ''})}>{it.label}</a>
+                </li>
+              ))}
+            </ul>
+          </nav>
+        </div>
+      </div>
+    </div>
+  )
 }
 
 function PortfolioGallery({doc}: {doc: PageDoc}) {
@@ -77,7 +102,10 @@ export default async function Page({params}: Params) {
         <div id={`post-${scope}`} className={`post-${scope} pt-portfolio type-pt-portfolio status-publish hentry`}>
           <div className="site-content">
             <div className="heading-decor">
-              <h1 className="h2">{doc.title}</h1>
+              <h1 className="h2">
+                {doc.title}
+                <PortfolioMenu id={(globals.settings as {portfolioMenu?: {_ref: string}} | null)?.portfolioMenu?._ref} ctx={ctx} />
+              </h1>
             </div>
             <PortfolioGallery doc={doc} />
             {!!doc.sections?.length && <Sections sections={doc.sections} ctx={ctx} scopeId={scope} />}
@@ -121,7 +149,7 @@ export default async function Page({params}: Params) {
         <SiteHeader header={globals.header} ctx={ctx} current={current} />
         <SidePanel header={globals.header} ctx={ctx} current={current} />
         <main className={`main-row${isHome ? ' home-main' : ''}`}>{content}</main>
-        <SiteFooter footer={globals.footer} ctx={ctx} />
+        {!doc.hideFooter && <SiteFooter footer={globals.footer} ctx={ctx} />}
       </div>
       <Popups popups={globals.popups} ctx={ctx} />
       <SiteBehaviors popupSelectors={popupSelectors} />

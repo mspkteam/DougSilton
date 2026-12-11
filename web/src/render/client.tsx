@@ -41,6 +41,7 @@ export function BannerSlider({node, paths}: {node: Node; paths: Record<string, s
   const slides = (node.slides as Slide[] | undefined) ?? []
   const about = node.about as {label?: string; image?: SanityImage; subheading?: string; heading?: string; text?: string; linkLabel?: string; link?: LinkValue} | undefined
   const cats = (node.categories as {_key: string; label?: string; link?: LinkValue}[] | undefined) ?? []
+  const calendarUrl = node.calendarEmbedUrl as string | undefined
   const socials = (node.socials as {_key: string; icon?: string; url?: string}[] | undefined) ?? []
   const [i, setI] = useState(0)
   const [panel, setPanel] = useState<'about' | 'category' | null>(null)
@@ -79,7 +80,13 @@ export function BannerSlider({node, paths}: {node: Node; paths: Record<string, s
       )}
       {cats.length > 0 && (
         <div className={`banner-categories vertical-align-bottom text-align-left${panel === 'category' ? ' active' : ''}`}>
-          {cats.map((c) => (
+          {cats.map((c, k) =>
+            k === 0 && calendarUrl ? (
+              // WPCode snippet 5016: the first calendar item is replaced by the public Google Calendar
+              <div className="item" key={c._key}>
+                <iframe src={calendarUrl} title="Calendar" loading="lazy" style={{width: '100%', height: '100%', border: 'none'}} />
+              </div>
+            ) : (
             <div className="item" key={c._key}>
               <a href={href(c.link, paths) ?? ''} target="_blank" rel="nofollow">
                 <span>
@@ -88,7 +95,8 @@ export function BannerSlider({node, paths}: {node: Node; paths: Record<string, s
                 </span>
               </a>
             </div>
-          ))}
+            ),
+          )}
         </div>
       )}
       {about && (
@@ -336,9 +344,18 @@ export function BookingForm() {
   )
   return (
     <form ref={form} action={action} className="jet-form-builder layout-column submit-type-ajax" noValidate={false}>
-      {row('field-type-text-field', <input className="jet-form-builder__field text-field" name="name" placeholder="Name" required type="text" autoComplete="name" />)}
-      {row('field-type-text-field', <input className="jet-form-builder__field text-field" name="email" placeholder="Email" required type="email" autoComplete="email" />)}
-      {row('field-type-text-field', <input className="jet-form-builder__field text-field" name="phone" placeholder="Phone" required type="tel" autoComplete="tel" />)}
+      {/* original form: Name / Email / Phone in a WordPress columns block (third column 25%) */}
+      <div className="wp-block-columns is-layout-flex wp-container-core-columns-is-layout-8f761849 wp-block-columns-is-layout-flex" style={{flexWrap: 'nowrap'}}>
+        <div className="wp-block-column is-layout-flow wp-block-column-is-layout-flow">
+          {row('field-type-text-field', <input className="jet-form-builder__field text-field" name="name" placeholder="Name" required type="text" autoComplete="name" />)}
+        </div>
+        <div className="wp-block-column is-layout-flow wp-block-column-is-layout-flow">
+          {row('field-type-text-field', <input className="jet-form-builder__field text-field" name="email" placeholder="Email" required type="email" autoComplete="email" />)}
+        </div>
+        <div className="wp-block-column is-layout-flow wp-block-column-is-layout-flow" style={{flexBasis: '25%'}}>
+          {row('field-type-text-field', <input className="jet-form-builder__field text-field" name="phone" placeholder="Phone" required type="tel" autoComplete="tel" />)}
+        </div>
+      </div>
       {row(
         'field-type-select-field wp-block-jet-forms-select-field',
         <select className="jet-form-builder__field select-field" name="service_type" required value={service} onChange={(e) => setService(e.target.value)}>
@@ -396,6 +413,69 @@ export function SiteBehaviors({popupSelectors}: {popupSelectors: Record<string, 
       else window.addEventListener('load', () => setTimeout(hide, 300), {once: true})
       setTimeout(hide, 4000)
     }
+    // theme JS: main fills the viewport so the footer sits at the bottom of short pages
+    const fitMain = () => {
+      // scripts.js resize handler: desktop menu only above 1198px, burger below; body flag at <= 768px
+      const nav = document.querySelector('header.site-header .navigation')
+      const btn = document.querySelector('header.site-header .nav-button')
+      const wide = window.innerWidth > 1198
+      nav?.classList.toggle('visible_menu', wide)
+      btn?.classList.toggle('hidden', wide)
+      if (wide) btn?.classList.remove('active')
+      document.body.classList.toggle('is-mobile-body', window.innerWidth <= 768)
+      const main = document.querySelector<HTMLElement>('main.main-row')
+      if (!main) return
+      const space = document.querySelector<HTMLElement>('.header-space')?.offsetHeight ?? 0
+      const footer = document.querySelector<HTMLElement>('.site-footer')?.offsetHeight ?? 0
+      main.style.minHeight = `${Math.max(0, window.innerHeight - space - footer)}px`
+    }
+    fitMain()
+    // WPCode snippet 8562: gallery hover caption = the image's alt text
+    document.querySelectorAll('.popup-item').forEach((item) => {
+      const img = item.querySelector('img'), a = item.querySelector('a')
+      if (img && a) a.setAttribute('data-alt', img.getAttribute('alt') || '')
+    })
+    // scripts.js "Portfolio items & filtering": isotope masonry on every grid/masonry/scattered portfolio.
+    // Items become absolutely positioned; the column width is the first item's width (the col-* classes
+    // set no width, so on live a tile spans the whole row). Reproduced without the isotope library.
+    const layoutPortfolios = () => {
+      document.querySelectorAll<HTMLElement>('.portfolio-type-grid, .portfolio-type-masonry, .portfolio-type-scattered').forEach((wrap) => {
+        const all = Array.from(wrap.children).filter((e): e is HTMLElement => e.tagName === 'ARTICLE')
+        wrap.style.position = 'relative'
+        for (const el of all) Object.assign(el.style, {position: 'absolute', left: '0px', top: '0px'})
+        const items = all.filter((el) => el.style.display !== 'none')
+        if (!items.length) return void (wrap.style.height = '0px')
+        const sizes = items.map((el) => {
+          const cs = getComputedStyle(el) // isotope uses outer sizes (margins included)
+          return [el.offsetWidth + parseFloat(cs.marginLeft) + parseFloat(cs.marginRight), el.offsetHeight + parseFloat(cs.marginTop) + parseFloat(cs.marginBottom)]
+        })
+        const colW = sizes[0][0] || 1
+        const cols = Math.max(1, Math.floor((wrap.clientWidth + 1) / colW))
+        const heights = new Array<number>(cols).fill(0)
+        items.forEach((el, i) => {
+          const span = Math.min(cols, Math.max(1, Math.round(sizes[i][0] / colW)))
+          let best = 0, bestTop = Infinity
+          for (let c = 0; c + span <= cols; c++) {
+            const top = Math.max(...heights.slice(c, c + span))
+            if (top < bestTop) [best, bestTop] = [c, top]
+          }
+          el.style.left = `${best * colW}px`
+          el.style.top = `${bestTop}px`
+          for (let c = best; c < best + span; c++) heights[c] = bestTop + sizes[i][1]
+        })
+        wrap.style.height = `${Math.max(...heights)}px`
+      })
+    }
+    layoutPortfolios()
+    document.querySelectorAll<HTMLImageElement>('.portfolio-items img').forEach((img) => {
+      if (!img.complete) img.addEventListener('load', layoutPortfolios, {once: true})
+    })
+    const onResize = () => {
+      fitMain()
+      layoutPortfolios()
+    }
+    window.addEventListener('resize', onResize)
+    window.addEventListener('load', onResize, {once: true})
     const openPopup = (id: string) => {
       const p = document.getElementById(`jet-popup-${id}`)
       if (!p) return
@@ -414,14 +494,33 @@ export function SiteBehaviors({popupSelectors}: {popupSelectors: Record<string, 
     }
     const onClick = (e: MouseEvent) => {
       const t = e.target as HTMLElement
+      // portfolio filter buttons (scripts.js): show matching items and re-run the layout
+      const fbtn = t.closest<HTMLElement>('.filter-button-group button')
+      if (fbtn) {
+        fbtn.parentElement?.querySelectorAll('button').forEach((b) => b.classList.toggle('active', b === fbtn))
+        const sel = fbtn.dataset.filter ?? '*'
+        const items = fbtn.closest('.portfolio-block')?.querySelectorAll<HTMLElement>('.portfolio-items > article') ?? []
+        items.forEach((el) => (el.style.display = sel === '*' || el.matches(sel) ? '' : 'none'))
+        layoutPortfolios()
+        window.dispatchEvent(new Event('resize'))
+        return
+      }
       // side panel
       if (t.closest('.side-bar-button')) return document.querySelector('.side-bar-area')?.classList.add('active')
       if (t.closest('.side-bar-area .close')) return document.querySelector('.side-bar-area')?.classList.remove('active')
-      // mobile navigation
-      const butter = t.closest('.site-header.mobile-type .butter-button, .site-header .butter-button')
+      // nav buttons (pt-scripts.js): mobile header → mobile navigation block; desktop header → its navigation
+      const butter = t.closest<HTMLElement>('.nav-button[data-type]')
       if (butter) {
-        butter.classList.toggle('active')
-        document.querySelector('.mobile-navigation-block')?.classList.toggle('active')
+        const mobileHeader = butter.closest<HTMLElement>('.mobile-type')
+        const on = !butter.classList.contains('active')
+        butter.classList.toggle('active', on)
+        if (mobileHeader) {
+          const nav = document.querySelector<HTMLElement>('.mobile-navigation-block .mobile-navigation')
+          if (nav) nav.style.top = `${mobileHeader.offsetHeight + 15}px`
+          document.querySelector('.mobile-navigation-block')?.classList.toggle('active', on)
+        } else {
+          document.querySelector(`.site-header ${butter.dataset.type}`)?.classList.toggle('active', on)
+        }
         return
       }
       // popups: explicit attachment or the popup's trigger selector
@@ -457,6 +556,7 @@ export function SiteBehaviors({popupSelectors}: {popupSelectors: Record<string, 
     return () => {
       document.removeEventListener('click', onClick)
       document.removeEventListener('keydown', onKey)
+      window.removeEventListener('resize', onResize)
     }
   }, [popupSelectors])
 

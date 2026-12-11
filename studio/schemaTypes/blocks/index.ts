@@ -68,6 +68,8 @@ export const heading = block('heading', 'Heading', [
 
 export const textBlock = block('textBlock', 'Text', [
   defineField({name: 'content', type: 'richText'}),
+  // Elementor outputs text without <p> wrappers when the source had none (no paragraph spacing).
+  defineField({name: 'plain', title: 'Without paragraph spacing', type: 'boolean', hidden: true}),
   color('color', 'Colour'),
   typo(),
   align,
@@ -198,6 +200,7 @@ export const banner = block('banner', 'Hero banner', [
     {name: 'headingLevel', type: 'string'}, {name: 'verticalAlign', type: 'string'}, {name: 'textAlign', type: 'string'}, {name: 'linkStyle', type: 'string'},
     {name: 'textColor', type: 'string'}, {name: 'subTextColor', type: 'string'}, {name: 'buttonColor', type: 'string'}, {name: 'buttonHoverColor', type: 'string'},
   ], preview: {select: {title: 'heading', media: 'image'}}})]}),
+  defineField({name: 'calendarEmbedUrl', title: 'Calendar embed URL', type: 'url', description: 'Google Calendar shown in the Calendar panel (replaces the first calendar link).'}),
   defineField({name: 'about', type: 'object', fields: [
     {name: 'label', type: 'string'}, {name: 'image', type: 'altImage'}, {name: 'subheading', type: 'string'},
     {name: 'heading', type: 'string'}, {name: 'text', type: 'text', rows: 5}, {name: 'linkLabel', type: 'string'}, {name: 'link', type: 'link'},

@@ -94,12 +94,13 @@ export function SiteHeader({header, ctx, current}: {header: HeaderDoc | null; ct
                 {logo}
               </div>
               <div className="desktop-main-bar-right col">
-                <nav className={`navigation visible_menu hover-${hover}`}>
+                {/* theme JS: `min` (smaller items) when the menu has more than 7 items */}
+                <nav className={`navigation navigation-main visible_menu hover-${hover}${(nav?.items?.length ?? 0) > 7 ? ' min' : ''}`}>
                   <ul className="menu">
                     <MenuItems nav={nav} ctx={ctx} current={current} />
                   </ul>
                 </nav>
-                <div className="butter-button nav-button visible_menu">
+                <div className="butter-button nav-button visible_menu hidden" data-type=".navigation-main" role="button" aria-label="Menu">
                   <div></div>
                 </div>
               </div>
@@ -113,7 +114,7 @@ export function SiteHeader({header, ctx, current}: {header: HeaderDoc | null; ct
             <div className="row">
               <div className="mobile-main-bar-left col-auto">{logo}</div>
               <div className="mobile-main-bar-right col">
-                <div className="butter-button nav-button visible_menu" role="button" aria-label="Menu">
+                <div className="butter-button nav-button visible_menu" data-type=".navigation-mobile" role="button" aria-label="Menu">
                   <div></div>
                 </div>
               </div>
@@ -122,7 +123,7 @@ export function SiteHeader({header, ctx, current}: {header: HeaderDoc | null; ct
         </div>
       </div>
       <div className="mobile-navigation-block header-1747 dark-header fixed-header">
-        <nav className={`mobile-navigation hover-${hover}`}>
+        <nav className={`mobile-navigation navigation-mobile hover-${hover}`}>
           <ul className="menu container">
             <MenuItems nav={nav} ctx={ctx} current={current} />
           </ul>

@@ -12,6 +12,7 @@ export default defineCliConfig({
     generates: '../web/sanity.types.ts',
     overloadClientMethods: true,
   },
+  studioHost: 'dougsilton',
   deployment: {
     /**
      * Enable auto-updates for studios.

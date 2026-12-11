@@ -37,6 +37,31 @@ function Img({img, className, alt}: {img?: SanityImage; className?: string; alt?
   )
 }
 
+/**
+ * Elementor text settings (button labels, titles, list items) allow simple inline HTML.
+ * Render only <br>, <strong>/<b> and <em>/<i>; everything else stays escaped text. Newlines → <br>.
+ */
+export function inlineHtml(text?: string): ReactNode {
+  if (!text) return text
+  const out: ReactNode[] = []
+  let bold = false, ital = false, k = 0
+  for (const part of text.split(/(<\/?(?:br|strong|b|em|i)\s*\/?>|\n)/i)) {
+    const tag = part.match(/^<(\/?)(br|strong|b|em|i)\s*\/?>$/i)
+    if (part === '\n' || (tag && tag[2].toLowerCase() === 'br')) out.push(<br key={k++} />)
+    else if (tag) {
+      const on = tag[1] !== '/'
+      if (/^(strong|b)$/i.test(tag[2])) bold = on
+      else ital = on
+    } else if (part) {
+      let node: ReactNode = part
+      if (ital) node = <em key={`e${k}`}>{node}</em>
+      if (bold) node = <strong key={`s${k}`}>{node}</strong>
+      out.push(<Fragment key={k++}>{node}</Fragment>)
+    }
+  }
+  return out
+}
+
 /** Novo heading `{text}` → <span>text</span>, newlines → <br> */
 function novoHeading(text: string) {
   const parts = text.split(/(\{[^}]*\})/)
@@ -89,7 +114,7 @@ export const BLOCKS: Record<string, BlockDef> = {
       return (
         <Tag className="elementor-heading-title elementor-size-default">
           <MaybeLink link={f<LinkValue>(n, 'link')} ctx={ctx}>
-            {text.split('\n').flatMap((l, i, arr) => (i < arr.length - 1 ? [l, <br key={i} />] : [l]))}
+            {inlineHtml(text)}
           </MaybeLink>
         </Tag>
       )
@@ -102,7 +127,7 @@ export const BLOCKS: Record<string, BlockDef> = {
       addTypography(css, sel, f<Typo>(n, 'typography'), {color: f(n, 'color')})
       css.resp(sel, f<Resp>(n, 'align'), (v) => ({'text-align': v}))
     },
-    render: (n, ctx) => <RichText value={n.content} ctx={ctx} />,
+    render: (n, ctx) => <RichText value={n.content} ctx={ctx} inline={!!n.plain} />,
   },
 
   imageBlock: {
@@ -129,7 +154,8 @@ export const BLOCKS: Record<string, BlockDef> = {
     css(css, sel, n) {
       const r = f<string>(n, 'aspectRatio') ?? '169'
       const ratio = {'169': '1.77777', '219': '2.33333', '43': '1.33333', '32': '1.5', '11': '1', '916': '0.5625'}[r]
-      if (r !== '169') css.add('desktop', `${sel} .elementor-wrapper`, {'--video-aspect-ratio': ratio})
+      // Elementor writes the ratio for every video (no default in widget-video.css)
+      css.add('desktop', `${sel} .elementor-wrapper`, {'--video-aspect-ratio': ratio ?? '1.77777'})
     },
     render: (n) => (
       <div className="elementor-wrapper elementor-open-inline">
@@ -166,7 +192,7 @@ export const BLOCKS: Record<string, BlockDef> = {
         return (
           <div className="button-container">
             <a className={`button-elementor button-${f(n, 'variant') === 'novo-style2' ? 'style2' : 'style1'}`} target="_self" {...lp}>
-              <span>{f<string>(n, 'label')}</span>
+              <span>{inlineHtml(f<string>(n, 'label'))}</span>
             </a>
           </div>
         )
@@ -180,7 +206,7 @@ export const BLOCKS: Record<string, BlockDef> = {
                   <Icon name={f<string>(n, 'icon')} />
                 </span>
               ) : null}
-              <span className="elementor-button-text">{f<string>(n, 'label')}</span>
+              <span className="elementor-button-text">{inlineHtml(f<string>(n, 'label'))}</span>
             </span>
           </a>
         </div>
@@ -240,7 +266,7 @@ export const BLOCKS: Record<string, BlockDef> = {
                     <Icon name={it.icon} />
                   </span>
                 )}
-                <span className="elementor-icon-list-text">{it.text}</span>
+                <span className="elementor-icon-list-text">{inlineHtml(it.text)}</span>
               </>
             )
             const lp = linkProps(it.link, ctx)
@@ -338,8 +364,31 @@ export const BLOCKS: Record<string, BlockDef> = {
       const c = f<Resp>(n, 'columns') ?? {}
       const col = (bp: string, v?: string) => (v ? `col-${bp}-${12 / Number(v)}` : '')
       const colCls = ['col-12', col('sm', c.mobile ?? '1'), col('md', c.tablet ?? '2'), col('lg', c.desktop ?? '3'), col('xl', c.desktop ?? '3')].join(' ')
+      // pt-addons get_filter_buttons_html(): grid/masonry only, on by default, union of the items' categories (>= 2)
+      const filterCats: {id: number; title: string}[] = []
+      if ((type === 'grid' || type === 'masonry') && f(n, 'showFilter') !== false) {
+        for (const p of items) {
+          const cs = (p.categories ?? []).map((cr) => ctx.categories[cr._ref]).filter(Boolean)
+          cs.sort((a, b) => a.title.localeCompare(b.title))
+          for (const c of cs) if (c.wpId && !filterCats.some((x) => x.id === c.wpId)) filterCats.push({id: c.wpId, title: c.title})
+        }
+      }
       return (
         <div className={`portfolio-block elementor-block${f(n, 'openAsPopup') !== false ? ' popup-gallery' : ''}`}>
+          {filterCats.length > 1 && (
+            <div className={`filter-buttons filter-button-group ${f<string>(n, 'filterAlign') ?? 'tal'}`}>
+              <div className="wrap">
+                <button className="button active" data-filter="*">
+                  <span>All</span>
+                </button>
+                {filterCats.map((c) => (
+                  <button key={c.id} className="button" data-filter={`.category-${c.id}`}>
+                    <span>{c.title}</span>
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
           <div className={`portfolio-items elementor-block portfolio-type-${type} load-wrap portfolio_hover_type_1 row`}>
             {items.map((p) => {
               const href = p.externalLink ? linkProps(p.externalLink, ctx).href : ctx.paths[p._id]
@@ -391,6 +440,7 @@ export const BLOCKS: Record<string, BlockDef> = {
     widget: () => 'icon-box',
     classes: (n) => [`elementor-view-${f(n, 'view') ?? 'default'}`, 'elementor-shape-circle', 'elementor-position-block-start', 'elementor-mobile-position-block-start'],
     css(css, sel, n) {
+      css.add('desktop', `${sel} .elementor-icon-box-wrapper`, {gap: '15px'}) // Elementor icon_space (15px on every live icon box)
       const view = f<string>(n, 'view') ?? 'default'
       const p = f<string>(n, 'primaryColor'), s = f<string>(n, 'secondaryColor'), h = f<string>(n, 'hoverColor')
       if (view === 'framed') {
@@ -421,7 +471,7 @@ export const BLOCKS: Record<string, BlockDef> = {
             )}
           </div>
           <div className="elementor-icon-box-content">
-            <h3 className="elementor-icon-box-title">{lp.href ? <a {...lp}>{f<string>(n, 'title')}</a> : <span>{f<string>(n, 'title')}</span>}</h3>
+            <h3 className="elementor-icon-box-title">{lp.href ? <a {...lp}>{inlineHtml(f<string>(n, 'title'))}</a> : <span>{inlineHtml(f<string>(n, 'title'))}</span>}</h3>
             {f(n, 'text') ? <p className="elementor-icon-box-description">{f<string>(n, 'text')}</p> : null}
           </div>
         </div>
@@ -496,7 +546,15 @@ export const BLOCKS: Record<string, BlockDef> = {
   bookingForm: {
     widget: () => 'jet-form-builder-form',
     css(css, sel, n) {
-      css.add('desktop', `${sel} .jet-form-builder__action-button`, {'background-color': f(n, 'buttonColor'), color: '#FFFFFF', padding: '18px 40px 18px 40px'})
+      // style settings of the original JetFormBuilder widget (post-2399.css, element 71d5647)
+      css.add('desktop', `${sel} .jet-form-builder-row`, {'margin-bottom': '0px'})
+      css.add('desktop', `${sel} .jet-form-builder__label`, {margin: '0px 0px 10px 0px', 'text-align': 'left'})
+      css.add('desktop', `${sel} .jet-form-builder__field:not(.checkradio-field):not(.range-field):not(.jet-form-builder-repeater):not(.wysiwyg-field):not([role="switch"])`, {padding: '15px 15px 15px 15px', 'border-style': 'solid', 'border-width': '1px 1px 1px 1px'})
+      css.add('desktop', `${sel} .jet-form-builder__field.textarea-field`, {height: '150px', 'min-height': '150px'})
+      css.add('desktop', `${sel} .jet-form-builder input`, {'color-scheme': 'normal'})
+      css.add('desktop', `${sel} .jet-form-builder__submit`, {'justify-content': 'center'})
+      css.add('desktop', `${sel} .jet-form-builder-message--success, ${sel} .jet-form-builder-message--error`, {'text-align': 'center'})
+      css.add('desktop', `${sel} .jet-form-builder__action-button`, {'background-color': f(n, 'buttonColor'), color: '#FFFFFF', transition: 'all 0.3s', padding: '18px 40px 18px 40px'})
       css.add('desktop', `${sel} .jet-form-builder__action-button:hover`, {'background-color': f(n, 'buttonHoverColor'), color: '#FFFFFF'})
       css.resp(`${sel} .jet-form-builder__submit-wrap`, f<Resp>(n, 'align'), (v) => ({'justify-content': v, 'align-items': v}))
     },

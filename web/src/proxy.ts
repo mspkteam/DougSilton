@@ -31,5 +31,5 @@ export async function proxy(req: NextRequest) {
 
 export const config = {
   // everything except Next internals, bundled legacy assets and the favicon (so /wp-login.php etc. also 404)
-  matcher: ['/((?!_next/|legacy/|favicon\\.ico$).*)'],
+  matcher: ['/((?!_next/|legacy/|api/|favicon\\.ico$).*)'],
 }

@@ -28,7 +28,10 @@
 | 2026-12-11 | Link object: with a page reference, `url` holds only the suffix (`?query` / `#anchor`) | Preserves booking-form prefill query (`?service_type=…`) |
 | 2026-12-11 | Theme social links (`#` placeholders) not migrated | Placeholder content |
 | 2026-12-11 | Frontend renders Elementor-compatible DOM and reuses the live site's original CSS (bundled), with per-element CSS generated from Sanity fields | Exact visual fidelity with least custom CSS; no redesign |
-| 2026-12-11 | Roboto font URLs on live point to a dead staging host; bundle loads them from dougsilton.com | Live shows fallback fonts (flag for owner: we now load intended font) |
+| 2026-12-11 | Roboto font URLs on live point to a dead staging host, so visitors see the fallback sans-serif; Roboto is NOT loaded (superseded the earlier choice to load it) | Exact fidelity with what visitors see; owner may opt in to Roboto later |
 | 2026-12-11 | Elements in `_elementor_data` that live does not output are migrated but hidden on all devices | Match live; keep content editable |
 | 2026-12-11 | Unknown URLs → 404 via `src/proxy.ts` route check (fails open if Sanity unreachable) | Correct status codes for SEO (K1) |
 | 2026-12-11 | Booking form stores to Neon only; email notification deferred until owner chooses a provider | Paid service / credentials need approval |
+| 2026-12-11 | Live theme JS behaviours reproduced in `SiteBehaviors` (no jQuery): menu `min` (>7 items), `visible_menu`/burger at 1198px, `is-mobile-body`, main min-height, isotope-style masonry for portfolio grids + filter buttons | Live layout depends on them |
+| 2026-12-11 | WPCode snippets reproduced as CMS data: 8543 portfolio-page menu → `siteSettings.portfolioMenu`; 5016 calendar → `banner.calendarEmbedUrl`; 8562 alt-text hover caption → CSS + client. 9195 (form prefill) already covered; 8541/7125/7126/8236/9544 not needed or covered | Functional equivalence, editable |
+| 2026-12-11 | Converter applies a subset of WordPress `wptexturize` (dashes, ellipsis, apostrophes) to text-editor content and post titles; bare text-editor HTML (no `<p>`) flagged `plain`; heading entities unescaped; per-page `hideFooter` from Novo meta `footer=disabled` | Match live rendering |

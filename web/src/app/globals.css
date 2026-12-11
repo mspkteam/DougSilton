@@ -6,3 +6,44 @@ body.jet-popup-prevent-scroll {
 .jet-audio-native audio {
   display: block;
 }
+
+/* WPCode snippet 8562 on live: show the image alt text over gallery items on hover */
+.popup-item {
+  position: relative;
+  display: inline-block;
+  overflow: hidden;
+}
+.popup-item a {
+  display: block;
+  position: relative;
+  line-height: 0;
+}
+.popup-item img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.popup-item a::before {
+  content: attr(data-alt);
+  position: absolute;
+  inset: 0;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 15px;
+  box-sizing: border-box;
+  background: rgba(0, 0, 0, 0.6);
+  color: #fff;
+  font-size: 16px;
+  line-height: 22px;
+  text-align: center;
+  opacity: 0;
+  transition: opacity 0.3s ease;
+  pointer-events: none;
+  white-space: normal;
+  word-wrap: break-word;
+  overflow-wrap: break-word;
+}
+.popup-item a:hover::before {
+  opacity: 1;
+}
