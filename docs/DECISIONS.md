@@ -11,3 +11,4 @@
 | 2026-12-11 | Side-by-side `studio/` + `web/`; Studio standalone, not embedded at /studio | User's Sanity setup instructions (overrides master prompt's embedded route) |
 | 2026-12-11 | Next 16 Cache Components: Sanity reads via `'use cache'` functions tagged `sanity` | Required by Cache Components; enables tag revalidation from publish webhook |
 | 2026-12-11 | `trailingSlash: true` in Next config | Matches WordPress `/%postname%/` URLs |
+| 2026-12-11 | GitHub repo stays public | Owner decision; keep secrets and source dumps out of git |
