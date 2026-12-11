@@ -17,3 +17,5 @@ dist/
 test-results/
 playwright-report/
 data/audit/
+.claude/skills/sanity-best-practices
+studio/dist/

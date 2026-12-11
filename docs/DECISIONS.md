@@ -8,3 +8,6 @@
 | 2026-12-11 | Page content will be extracted from `_elementor_data` (postmeta JSON) + live HTML, not `post_content` | Site built with Elementor |
 | 2026-12-11 | widget_block option and form-submission records excluded from migration | Contain verified hidden casino spam (WEBSITE_AUDIT S1–S2) |
 | 2026-12-11 | Popups (jet-popup), header/footer builder posts will not be public routes | Builder internals; rebuild as components |
+| 2026-12-11 | Side-by-side `studio/` + `web/`; Studio standalone, not embedded at /studio | User's Sanity setup instructions (overrides master prompt's embedded route) |
+| 2026-12-11 | Next 16 Cache Components: Sanity reads via `'use cache'` functions tagged `sanity` | Required by Cache Components; enables tag revalidation from publish webhook |
+| 2026-12-11 | `trailingSlash: true` in Next config | Matches WordPress `/%postname%/` URLs |

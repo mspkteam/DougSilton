@@ -56,8 +56,16 @@ quality-assurance · infrastructure · debugging  → `.claude/skills/<name>/SKI
 `docs/PROJECT_CONTEXT.md` (full requirements) · `ARCHITECTURE.md` · `WEBSITE_AUDIT.md` · `DESIGN_SYSTEM.md` ·
 `MIGRATION_PLAN.md` · `PROGRESS.md` · `DECISIONS.md` · `TESTING_REPORT.md` · `ADMIN_GUIDE.md` · `DEPLOYMENT_GUIDE.md`
 
+## Layout
+- `studio/` — standalone Sanity Studio (project `u4oawmgi`, dataset `production`). Not embedded in Next.js.
+- `web/` — Next.js 16 app (App Router, Cache Components on). Sanity reads go through `web/src/sanity/fetch.ts`
+  (`'use cache'` + `cacheTag('sanity')`). Types generated into `web/sanity.types.ts` (never edit by hand).
+- Sanity agent skill: `.agents/skills/sanity-best-practices/` (read `references/<topic>.md` on demand).
+
 ## Validation commands
-(fill in once the app is scaffolded: lint, typecheck, unit, e2e, visual regression, build)
+- Studio: `cd studio && npx tsc --noEmit && npx sanity build --yes`
+- Types (after schema/query changes): `cd studio && npm run typegen`
+- Web: `cd web && npm run lint && npm run build`
 
 ## Session recovery
 Read in order: this file → `docs/PROGRESS.md` → relevant `docs/ARCHITECTURE.md` section → relevant skill → only
