@@ -3,7 +3,7 @@
 ## Current phase
 1 — Website audit (Phase 0 complete)
 
-**Current task:** P5: Frontend — built and verified locally; pending re-import (offline), push + Vercel preview, visual QA per page.
+**Current task:** P5: Frontend — on Vercel preview (branch `feat/p5-frontend`); next: visual QA per page incl. mobile, then production deploy (approval).
 
 ## Completed
 - P0-01 Verified: lean scaffold (CLAUDE.md, 8 skills, docs, manifests, .gitignore, git). Commit 213f5d0.
@@ -56,6 +56,8 @@ Optional from owner: theme zip (novo + novo-child) for exact original CSS/JS.
 | P4-03 | Imported into Sanity `production` (owner approved 2026-12-11): 98 docs, 549 images + 13 files (= 562 unique contents of 630 paths, deduped by hash). `sanity documents validate`: 98 valid, 0 errors, 0 warnings, all references exist | done |
 
 | P5-01 | Frontend: catch-all route `[[...path]]` from Sanity slugs (WP permalinks), Elementor-compatible DOM + per-element CSS generated from Sanity (`src/render/*`), original theme CSS bundled (`scripts/frontend/build_legacy_css.py` → `public/legacy/site.css`), header/mobile nav/side panel/preloader/footer/popups, banner slider, album player, lightbox, booking form → server action → Neon `enquiries` (honeypot, rate limit, dedupe; no email yet). lint + build pass; 76 routes 200 locally; home/about/dance visually match live at 1440px | verified locally |
-| P5-02 | 32 of 1,626 page elements are not output by live (14 Jet mega-menus, 6 portfolio grids, 2 containers, 10 empty text blocks) → flagged hidden on all devices by the converter (`hide_not_rendered_on_live`), kept editable in CMS. NDJSON updated; **re-import pending (network down at the time)** | pending import |
+| P5-02 | 32 of 1,626 page elements are not output by live (14 Jet mega-menus, 6 portfolio grids, 2 containers, 10 empty text blocks) → flagged hidden on all devices by the converter (`hide_not_rendered_on_live`), kept editable in CMS. NDJSON re-imported 2026-12-11 (98 valid, 0 errors/warnings) | done |
 
-**Next action:** when online: `cd studio && npx sanity dataset import ../data/cache/sanity/import.ndjson --dataset production --replace` + `npx sanity documents validate`; push to GitHub → Vercel preview (owner OK); per-page visual QA incl. mobile; booking-form email (provider = owner decision); injected portfolio-page Jet menu (WPCode snippet) not reproduced yet.
+| P5-03 | Vercel preview from `feat/p5-frontend` builds (Sanity id/dataset default to public values; DB lazy). Checked via `vercel curl` (preview is behind Deployment Protection): pages 200, unknown + `/wp-login.php` 404, legacy CSS 200, hidden-element flags live. Vercel's Neon integration (`DOUGSILTON_STORAGE_*`, Sensitive) = same DB host as local (owner confirmed); `enquiries` exists (migration 1 applied). App uses `DATABASE_URL` or `DOUGSILTON_STORAGE_DATABASE_URL` | verified (form submission on Vercel not yet tested) |
+
+**Next action:** owner test-submits the booking form on the preview; per-page visual QA vs live incl. mobile; booking-form email (provider = owner decision); injected portfolio-page Jet menu (WPCode snippet) not reproduced yet; Preview and Production share one DB (consider a Neon branch for Preview); production deploy + DNS need approval.
