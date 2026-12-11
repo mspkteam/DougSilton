@@ -10,7 +10,8 @@ function create(url: string) {
 
 /** Connects on first use, so builds and pages never need DATABASE_URL; only form submissions do. */
 export function getDb() {
-  const url = process.env.DATABASE_URL
+  // DATABASE_URL locally; on Vercel the Neon integration provides DOUGSILTON_STORAGE_DATABASE_URL
+  const url = process.env.DATABASE_URL || process.env.DOUGSILTON_STORAGE_DATABASE_URL
   if (!url) throw new Error('Missing environment variable: DATABASE_URL')
   return (instance ??= create(url))
 }
