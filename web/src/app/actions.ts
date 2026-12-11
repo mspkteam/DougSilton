@@ -2,7 +2,7 @@
 import {createHash} from 'node:crypto'
 import {and, count, eq, gt} from 'drizzle-orm'
 import {headers} from 'next/headers'
-import {db} from '@/db'
+import {getDb} from '@/db'
 import {enquiries} from '@/db/schema'
 
 export type EnquiryState = {status: 'idle' | 'success' | 'error'; message?: string}
@@ -25,6 +25,12 @@ export async function submitEnquiry(_prev: EnquiryState, fd: FormData): Promise<
   if (!EMAIL.test(email)) return {status: 'error', message: 'Please enter a valid email address.'}
   if (!SERVICES.has(serviceType)) return {status: 'error', message: 'Please select a service.'}
 
+  let db: ReturnType<typeof getDb>
+  try {
+    db = getDb()
+  } catch {
+    return {status: 'error', message: 'Something went wrong. Please try again.'}
+  }
   const h = await headers()
   const ip = (h.get('x-forwarded-for') ?? '').split(',')[0].trim()
   const salt = process.env.ENQUIRY_IP_SALT

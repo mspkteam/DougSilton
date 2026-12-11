@@ -1,4 +1,5 @@
 import {NextResponse, type NextRequest} from 'next/server'
+import {apiVersion, dataset, projectId} from './sanity/env'
 import {ROUTES_QUERY} from './sanity/queries'
 import {buildRoutes, type RouteDoc} from './sanity/routes'
 
@@ -9,9 +10,7 @@ let cache: {at: number; paths: Set<string>} | null = null
 
 async function knownPaths() {
   if (cache && Date.now() - cache.at < TTL) return cache.paths
-  const project = process.env.NEXT_PUBLIC_SANITY_PROJECT_ID
-  const dataset = process.env.NEXT_PUBLIC_SANITY_DATASET
-  const url = `https://${project}.apicdn.sanity.io/v2026-12-11/data/query/${dataset}?query=${encodeURIComponent(ROUTES_QUERY)}&perspective=published`
+  const url = `https://${projectId}.apicdn.sanity.io/v${apiVersion}/data/query/${dataset}?query=${encodeURIComponent(ROUTES_QUERY)}&perspective=published`
   const res = await fetch(url)
   if (!res.ok) throw new Error(`Sanity routes query failed: ${res.status}`)
   const {result} = (await res.json()) as {result: {docs: RouteDoc[]; home: string | null}}

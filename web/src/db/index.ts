@@ -3,7 +3,14 @@ import {neon} from '@neondatabase/serverless'
 import {drizzle} from 'drizzle-orm/neon-http'
 import * as schema from './schema'
 
-const url = process.env.DATABASE_URL
-if (!url) throw new Error('Missing environment variable: DATABASE_URL')
+let instance: ReturnType<typeof create> | undefined
+function create(url: string) {
+  return drizzle(neon(url), {schema})
+}
 
-export const db = drizzle(neon(url), {schema})
+/** Connects on first use, so builds and pages never need DATABASE_URL; only form submissions do. */
+export function getDb() {
+  const url = process.env.DATABASE_URL
+  if (!url) throw new Error('Missing environment variable: DATABASE_URL')
+  return (instance ??= create(url))
+}
