@@ -49,3 +49,5 @@ Optional from owner: theme zip (novo + novo-child) for exact original CSS/JS.
 
 | P3-01 | Design tokens extracted (`scripts/design/extract_tokens.py`), settings inventory (`scripts/audit/settings_inventory.py`); DESIGN_SYSTEM + ARCHITECTURE written | done |
 | P3-02 | Sanity schemas: layoutBox tree + 18 blocks, page/portfolio/category/menu/popup/album/redirect, header/footer/settings singletons. tsc/typegen/build/lint pass | done |
+
+**Next action:** write `scripts/migration/elementor_to_sanity.py`: read Neon `wordpress` (pages, pt-portfolio, jet-popup, header 1747, footer 3385, menus, album) → map Elementor settings to schema (`studio/schemaTypes`, settings list in `data/audit/settings_inventory.json`, resolve `__globals__` via DESIGN_SYSTEM kit colours) → `data/cache/sanity/import.ndjson` with images as `_sanityAsset` from `source/uploads` via `assets.json`. Dry-run report first, then `cd studio && npx sanity dataset import ../data/cache/sanity/import.ndjson production --replace`.

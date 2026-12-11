@@ -19,3 +19,5 @@
 | 2026-12-11 | Email provider deferred | Owner decision |
 | 2026-12-11 | No manual screenshots during audit; layouts from Elementor data + one cached scrape; screenshots only for automated final comparison | Owner request; token efficiency |
 | 2026-12-11 | uploads.zip names are double-encoded (UTF-8 → cp866 → UTF-8 → read as cp437); listing script reverses it | Needed to match macOS screenshot names (U+202F) |
+| 2026-12-11 | Content import via Python → NDJSON (`_sanityAsset: image@file://…`) + `sanity dataset import --replace` | Uses logged-in CLI auth (no write token to manage), deterministic `_id`s make it idempotent, assets uploaded by the CLI |
+| 2026-12-11 | Theme zip not used (owner: infected). Design taken from live compiled CSS + theme options in DB | Safer, sufficient for fidelity |
