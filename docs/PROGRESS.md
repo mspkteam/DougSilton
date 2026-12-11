@@ -4,7 +4,7 @@
 1 — Website audit (Phase 0 complete)
 
 ## Current task
-P1-03: Playwright crawl of all 82 URLs → HTML snapshots, per-page content/SEO/heading extraction, screenshots.
+P3: Architecture — design Sanity schemas + components from `functionality.json` widget inventory.
 
 ## Completed
 - P0-01 Verified: lean scaffold (CLAUDE.md, 8 skills, docs, manifests, .gitignore, git). Commit 213f5d0.
@@ -18,11 +18,18 @@ P1-03: Playwright crawl of all 82 URLs → HTML snapshots, per-page content/SEO/
 - P5-02 Verified: WordPress MySQL dump imported into Neon schema `wordpress` (104 tables, 21,686 rows, all counts
   match; content cross-checked with WXR) via `scripts/migration/import_wp_to_neon.py`. Migration scripts should query
   this schema instead of parsing the dump.
+- P1-03 Verified: `scripts/audit/scrape_pages.py` — 59 real pages cached once (demo/builder URLs excluded), SEO +
+  headings + images + links → `pages.json`; 140 CSS/font files → `data/cache/assets/`. No PHP notices or visible spam on live pages.
+- P1-04 Verified: `scripts/audit/extract_layouts.py` — Elementor trees from Neon → `content.json`; widget inventory →
+  `functionality.json` (28 widget types; 474 video links; portfolio galleries via `pt_gallery` meta, ordered).
+- P2-01 Verified: `scripts/assets/match_assets.py` — 1,371 attachments: 994 exact, 2 equivalent original, 2 review,
+  373 missing (all unused; mostly 2026/11 uploads absent from zip). 629 attachments used, 742 unused. 5,326 usages
+  (527 portfolio-gallery positions). 0 unresolved live image URLs. Unknown-ID usages only on excluded demo pages.
 - P1-02 Verified: live URL discovery (`scripts/audit/discover_urls.py`) — 82 URLs, all 200.
 
 ## Metrics (from inventories)
 Pages discovered: 38 pages + 23 portfolio + 7 portfolio categories + 1 music album · Assets in uploads: 15,478
-files · WP attachments: 1,371 · Pages migrated: 0 · Assets mapped: 0
+files · WP attachments: 1,371 · Pages migrated: 0 · Real pages scraped: 59 · Attachments used: 629 (all mapped) · Assets migrated: 0
 
 ## Blockers / decisions needed
 - B1 Theme files (Novo + novo-child) not provided — needed for exact CSS/JS behaviour reference (live computed styles can substitute partly).
@@ -36,4 +43,6 @@ files · WP attachments: 1,371 · Pages migrated: 0 · Assets mapped: 0
   route before streaming). Must be fixed before launch (SEO: correct status codes).
 
 ## Next action
-Install Playwright locally (scripts workspace) and build the cached crawler (`scripts/audit/crawl.ts`): HTML snapshot, extracted content/SEO JSON, menu link resolution, screenshots at 7 viewports for priority templates first.
+Phase 3 architecture: map the 28 Elementor/Novo widget types to Sanity section schemas + React components
+(`data/manifests/functionality.json`), extract design tokens from `data/cache/assets/**.css` + `data/audit/design_tokens.json`.
+Optional from owner: theme zip (novo + novo-child) for exact original CSS/JS.

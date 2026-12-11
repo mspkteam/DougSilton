@@ -17,3 +17,5 @@
 | 2026-12-11 | WordPress DB imported into Neon schema `wordpress` (read-only archive, prefix stripped); drizzle-kit limited to `public` | Owner request; single queryable migration source; app data stays isolated in `public` |
 | 2026-12-11 | Exclude 10 demo pages (agency, blog-horizontal, horizontal, services, recording-studio, contacts-2, shop, cart, checkout, my-account) | Owner decision |
 | 2026-12-11 | Email provider deferred | Owner decision |
+| 2026-12-11 | No manual screenshots during audit; layouts from Elementor data + one cached scrape; screenshots only for automated final comparison | Owner request; token efficiency |
+| 2026-12-11 | uploads.zip names are double-encoded (UTF-8 → cp866 → UTF-8 → read as cp437); listing script reverses it | Needed to match macOS screenshot names (U+202F) |

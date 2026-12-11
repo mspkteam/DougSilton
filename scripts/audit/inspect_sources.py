@@ -82,12 +82,28 @@ def sql():
 def uploads():
     f = ROOT / "uploads.zip"
     z = zipfile.ZipFile(f)
-    rows = [{"path": i.filename, "size": i.file_size, "crc": format(i.CRC, "08x")} for i in z.infolist() if not i.is_dir()]
+    def name(i):  # zip entries without the UTF-8 flag are decoded as cp437 by zipfile; recover UTF-8 names
+        if i.flag_bits & 0x800:
+            return i.filename
+        n = i.filename
+        try:
+            n = n.encode("cp437").decode("utf-8")
+        except UnicodeError:
+            return n
+        try:  # names were double-encoded via the Cyrillic cp866 code page when zipped (e.g. macOS U+202F)
+            n = n.encode("cp866").decode("utf-8")
+        except UnicodeError:
+            pass
+        return n
+    rows = [{"path": name(i), "zipName": i.filename, "size": i.file_size, "crc": format(i.CRC, "08x")} for i in z.infolist() if not i.is_dir()]
     (OUT / "uploads_listing.json").write_text(json.dumps(rows), encoding="utf-8")
     return rows
 
 
 if __name__ == "__main__":
+    if "--uploads-only" in sys.argv:
+        print("uploads files:", len(uploads()))
+        raise SystemExit
     items = wxr()
     c = collections.Counter((i["type"], i["status"]) for i in items)
     print("WXR items by type/status:", dict(c))
