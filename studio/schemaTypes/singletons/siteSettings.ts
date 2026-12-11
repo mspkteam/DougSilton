@@ -1,5 +1,5 @@
 import {CogIcon} from '@sanity/icons/Cog'
-import {defineField, defineType} from 'sanity'
+import {defineArrayMember, defineField, defineType} from 'sanity'
 
 export const siteSettings = defineType({
   name: 'siteSettings',
@@ -15,6 +15,23 @@ export const siteSettings = defineType({
       type: 'reference',
       to: [{type: 'page'}],
       description: 'The page shown at dougsilton.com/.',
+    }),
+    defineField({name: 'tagline', type: 'string'}),
+    defineField({
+      name: 'preloader',
+      title: 'Loading screen',
+      type: 'object',
+      fields: [
+        defineField({name: 'show', type: 'boolean', initialValue: true}),
+        defineField({name: 'staticWord', type: 'string'}),
+        defineField({name: 'words', type: 'array', of: [defineArrayMember({type: 'string'})]}),
+      ],
+    }),
+    defineField({
+      name: 'socials',
+      title: 'Social links',
+      type: 'array',
+      of: [defineArrayMember({type: 'object', name: 'social', fields: [{name: 'label', type: 'string'}, {name: 'icon', type: 'string'}, {name: 'url', type: 'url'}], preview: {select: {title: 'label', subtitle: 'url'}}})],
     }),
     defineField({name: 'seo', title: 'Default SEO', type: 'seo'}),
   ],

@@ -15,11 +15,116 @@
 export declare const internalGroqTypeReferenceTo: unique symbol;
 
 // Source: schema.json
+export type Background = {
+  color?: string;
+  image?: AltImage;
+  position?: ResponsiveString;
+  size?: ResponsiveString;
+  repeat?: string;
+};
+
+export type IconListDivider = {
+  show?: boolean;
+  color?: string;
+  weight?: string;
+  height?: string;
+};
+
+export type Colors = {
+  button?: string;
+  buttonBackground?: string;
+  time?: string;
+  rail?: string;
+  progress?: string;
+  volume?: string;
+  background?: string;
+};
+
+export type About = {
+  label?: string;
+  image?: AltImage;
+  subheading?: string;
+  heading?: string;
+  text?: string;
+  linkLabel?: string;
+  link?: Link;
+};
+
 export type SanityImageAssetReference = {
   _ref: string;
   _type: "reference";
   _weak?: boolean;
   [internalGroqTypeReferenceTo]?: "sanity.imageAsset";
+};
+
+export type AltImage = {
+  _type: "altImage";
+  asset?: SanityImageAssetReference;
+  media?: unknown;
+  hotspot?: SanityImageHotspot;
+  crop?: SanityImageCrop;
+  alt?: string;
+  caption?: string;
+};
+
+export type PageReference = {
+  _ref: string;
+  _type: "reference";
+  _weak?: boolean;
+  [internalGroqTypeReferenceTo]?: "page";
+};
+
+export type PortfolioReference = {
+  _ref: string;
+  _type: "reference";
+  _weak?: boolean;
+  [internalGroqTypeReferenceTo]?: "portfolio";
+};
+
+export type PopupReference = {
+  _ref: string;
+  _type: "reference";
+  _weak?: boolean;
+  [internalGroqTypeReferenceTo]?: "popup";
+};
+
+export type Link = {
+  _type: "link";
+  page?: PageReference | PortfolioReference;
+  url?: string;
+  popup?: PopupReference;
+  newTab?: boolean;
+};
+
+export type BoxStyle = {
+  _type: "boxStyle";
+  padding?: ResponsiveString;
+  margin?: ResponsiveString;
+  width?: ResponsiveString;
+  alignSelf?: ResponsiveString;
+  hideOnDesktop?: boolean;
+  hideOnTablet?: boolean;
+  hideOnMobile?: boolean;
+  anchorId?: string;
+  cssClass?: string;
+};
+
+export type Typography = {
+  _type: "typography";
+  fontFamily?: "Montserrat" | "Roboto" | "Roboto Slab";
+  fontWeight?:
+    "100" | "200" | "300" | "400" | "500" | "600" | "700" | "800" | "900";
+  fontSize?: ResponsiveString;
+  lineHeight?: ResponsiveString;
+  letterSpacing?: ResponsiveString;
+  textTransform?: "none" | "uppercase" | "lowercase" | "capitalize";
+};
+
+export type ResponsiveString = {
+  _type: "responsiveString";
+  desktop?: string;
+  tablet?: string;
+  mobile?: string;
 };
 
 export type Seo = {
@@ -36,11 +141,408 @@ export type Seo = {
   noIndex?: boolean;
 };
 
-export type PageReference = {
+export type RichText = Array<{
+  children?: Array<{
+    marks?: Array<string>;
+    text?: string;
+    _type: "span";
+    _key: string;
+  }>;
+  style?: "normal" | "h2" | "h3" | "h4" | "h5" | "h6" | "blockquote";
+  listItem?: "bullet" | "number";
+  markDefs?: Array<
+    | ({
+        _key: string;
+      } & Link)
+    | {
+        value?: string;
+        _type: "textColor";
+        _key: string;
+      }
+  >;
+  level?: number;
+  _type: "block";
+  _key: string;
+}>;
+
+export type HtmlEmbed = {
+  _type: "htmlEmbed";
+  code?: string;
+  box?: BoxStyle;
+};
+
+export type NavigationReference = {
   _ref: string;
   _type: "reference";
   _weak?: boolean;
-  [internalGroqTypeReferenceTo]?: "page";
+  [internalGroqTypeReferenceTo]?: "navigation";
+};
+
+export type Menu = {
+  _type: "menu";
+  navigation?: NavigationReference;
+  typography?: Typography;
+  align?: ResponsiveString;
+  box?: BoxStyle;
+};
+
+export type BookingForm = {
+  _type: "bookingForm";
+  successMessage?: string;
+  buttonColor?: string;
+  buttonHoverColor?: string;
+  align?: ResponsiveString;
+  box?: BoxStyle;
+};
+
+export type AlbumReference = {
+  _ref: string;
+  _type: "reference";
+  _weak?: boolean;
+  [internalGroqTypeReferenceTo]?: "album";
+};
+
+export type MusicAlbum = {
+  _type: "musicAlbum";
+  album?: AlbumReference;
+  albumTypography?: Typography;
+  listTypography?: Typography;
+  box?: BoxStyle;
+};
+
+export type Banner = {
+  _type: "banner";
+  slides?: Array<{
+    image?: AltImage;
+    heading?: string;
+    subheading?: string;
+    text?: string;
+    link?: Link;
+    linkLabel?: string;
+    _type: "bannerSlide";
+    _key: string;
+  }>;
+  about?: About;
+  categoriesLabel?: string;
+  categories?: Array<{
+    label?: string;
+    link?: Link;
+    _type: "bannerCategory";
+    _key: string;
+  }>;
+  socials?: Array<{
+    label?: string;
+    icon?: string;
+    url?: string;
+    _type: "bannerSocial";
+    _key: string;
+  }>;
+  dotsPosition?: string;
+  externalIndent?: boolean;
+  aboutHeadingTypography?: Typography;
+  box?: BoxStyle;
+};
+
+export type IconBoxGrid = {
+  _type: "iconBoxGrid";
+  items?: Array<{
+    icon?: string;
+    title?: string;
+    text?: string;
+    link?: Link;
+    _type: "iconBoxItem";
+    _key: string;
+  }>;
+  columns?: ResponsiveString;
+  iconSize?: string;
+  variant?: string;
+  box?: BoxStyle;
+};
+
+export type IconBox = {
+  _type: "iconBox";
+  icon?: string;
+  title?: string;
+  text?: string;
+  link?: Link;
+  view?: "default" | "stacked" | "framed";
+  primaryColor?: string;
+  secondaryColor?: string;
+  hoverColor?: string;
+  titleColor?: string;
+  iconSize?: string;
+  borderWidth?: string;
+  titleTypography?: Typography;
+  box?: BoxStyle;
+};
+
+export type SanityFileAssetReference = {
+  _ref: string;
+  _type: "reference";
+  _weak?: boolean;
+  [internalGroqTypeReferenceTo]?: "sanity.fileAsset";
+};
+
+export type AudioPlayer = {
+  _type: "audioPlayer";
+  file?: {
+    asset?: SanityFileAssetReference;
+    media?: unknown;
+    _type: "file";
+  };
+  url?: string;
+  loop?: boolean;
+  colors?: Colors;
+  buttonSize?: string;
+  box?: BoxStyle;
+};
+
+export type PortfolioCategoryReference = {
+  _ref: string;
+  _type: "reference";
+  _weak?: boolean;
+  [internalGroqTypeReferenceTo]?: "portfolioCategory";
+};
+
+export type PortfolioGrid = {
+  _type: "portfolioGrid";
+  projects?: Array<
+    {
+      _key: string;
+    } & PortfolioReference
+  >;
+  categories?: Array<
+    {
+      _key: string;
+    } & PortfolioCategoryReference
+  >;
+  limit?: number;
+  layout?: "grid" | "masonry";
+  columns?: ResponsiveString;
+  gap?: string;
+  itemRatio?: string;
+  showFilter?: boolean;
+  filterAlign?: string;
+  openAsPopup?: boolean;
+  newTab?: boolean;
+  box?: BoxStyle;
+};
+
+export type Gallery = {
+  _type: "gallery";
+  images?: Array<
+    {
+      _key: string;
+    } & AltImage
+  >;
+  columns?: number;
+  spacing?: string;
+  lightbox?: boolean;
+  box?: BoxStyle;
+};
+
+export type Spacer = {
+  _type: "spacer";
+  height?: ResponsiveString;
+  box?: BoxStyle;
+};
+
+export type Divider = {
+  _type: "divider";
+  text?: string;
+  width?: ResponsiveString;
+  weight?: string;
+  gap?: string;
+  color?: string;
+  align?: ResponsiveString;
+  box?: BoxStyle;
+};
+
+export type IconList = {
+  _type: "iconList";
+  items?: Array<{
+    text?: string;
+    icon?: string;
+    link?: Link;
+    _type: "iconListItem";
+    _key: string;
+  }>;
+  inline?: boolean;
+  spaceBetween?: ResponsiveString;
+  divider?: IconListDivider;
+  iconColor?: string;
+  textColor?: string;
+  iconSize?: string;
+  textIndent?: string;
+  typography?: Typography;
+  align?: ResponsiveString;
+  box?: BoxStyle;
+};
+
+export type Button = {
+  _type: "button";
+  label?: string;
+  link?: Link;
+  icon?: string;
+  iconPosition?: "left" | "right";
+  variant?: "standard" | "novo" | "novo-style2";
+  color?: string;
+  backgroundColor?: string;
+  hoverColor?: string;
+  padding?: ResponsiveString;
+  typography?: Typography;
+  align?: ResponsiveString;
+  box?: BoxStyle;
+};
+
+export type Video = {
+  _type: "video";
+  url?: string;
+  aspectRatio?: "169" | "219" | "43" | "32" | "11" | "916";
+  box?: BoxStyle;
+};
+
+export type ImageBlock = {
+  _type: "imageBlock";
+  image?: AltImage;
+  link?: Link;
+  width?: ResponsiveString;
+  height?: ResponsiveString;
+  objectFit?: ResponsiveString;
+  objectPosition?: ResponsiveString;
+  align?: ResponsiveString;
+  box?: BoxStyle;
+};
+
+export type TextBlock = {
+  _type: "textBlock";
+  content?: RichText;
+  color?: string;
+  typography?: Typography;
+  align?: ResponsiveString;
+  box?: BoxStyle;
+};
+
+export type Heading = {
+  _type: "heading";
+  text?: string;
+  level?: "h1" | "h2" | "h3" | "h4" | "h5" | "h6" | "div" | "p" | "span";
+  description?: RichText;
+  link?: Link;
+  variant?: "standard" | "novo";
+  decor?: string;
+  color?: string;
+  hoverColor?: string;
+  typography?: Typography;
+  descriptionTypography?: Typography;
+  align?: ResponsiveString;
+  box?: BoxStyle;
+};
+
+export type LayoutBox = {
+  _type: "layoutBox";
+  label?: string;
+  children?: Array<
+    | ({
+        _key: string;
+      } & LayoutBox)
+    | ({
+        _key: string;
+      } & Heading)
+    | ({
+        _key: string;
+      } & TextBlock)
+    | ({
+        _key: string;
+      } & ImageBlock)
+    | ({
+        _key: string;
+      } & Video)
+    | ({
+        _key: string;
+      } & Button)
+    | ({
+        _key: string;
+      } & IconList)
+    | ({
+        _key: string;
+      } & Divider)
+    | ({
+        _key: string;
+      } & Spacer)
+    | ({
+        _key: string;
+      } & Gallery)
+    | ({
+        _key: string;
+      } & PortfolioGrid)
+    | ({
+        _key: string;
+      } & AudioPlayer)
+    | ({
+        _key: string;
+      } & IconBox)
+    | ({
+        _key: string;
+      } & IconBoxGrid)
+    | ({
+        _key: string;
+      } & Banner)
+    | ({
+        _key: string;
+      } & MusicAlbum)
+    | ({
+        _key: string;
+      } & BookingForm)
+    | ({
+        _key: string;
+      } & Menu)
+    | ({
+        _key: string;
+      } & HtmlEmbed)
+  >;
+  link?: Link;
+  direction?: ResponsiveString;
+  justify?: ResponsiveString;
+  alignItems?: ResponsiveString;
+  gap?: ResponsiveString;
+  wrap?: ResponsiveString;
+  contentWidth?: "boxed" | "full";
+  boxedWidth?: string;
+  minHeight?: ResponsiveString;
+  overflow?: string;
+  background?: Background;
+  border?: string;
+  shadow?: string;
+  box?: BoxStyle;
+};
+
+export type Footer = {
+  _id: string;
+  _type: "footer";
+  _createdAt: string;
+  _updatedAt: string;
+  _rev: string;
+  sections?: Array<
+    {
+      _key: string;
+    } & LayoutBox
+  >;
+  wpId?: number;
+};
+
+export type Header = {
+  _id: string;
+  _type: "header";
+  _createdAt: string;
+  _updatedAt: string;
+  _rev: string;
+  sections?: Array<
+    {
+      _key: string;
+    } & LayoutBox
+  >;
+  wpId?: number;
 };
 
 export type SiteSettings = {
@@ -58,6 +560,19 @@ export type SiteSettings = {
     _type: "image";
   };
   homepage?: PageReference;
+  tagline?: string;
+  preloader?: {
+    show?: boolean;
+    staticWord?: string;
+    words?: Array<string>;
+  };
+  socials?: Array<{
+    label?: string;
+    icon?: string;
+    url?: string;
+    _type: "social";
+    _key: string;
+  }>;
   seo?: Seo;
 };
 
@@ -77,6 +592,132 @@ export type SanityImageHotspot = {
   width?: number;
 };
 
+export type Redirect = {
+  _id: string;
+  _type: "redirect";
+  _createdAt: string;
+  _updatedAt: string;
+  _rev: string;
+  from?: string;
+  to?: string;
+  permanent?: boolean;
+};
+
+export type Album = {
+  _id: string;
+  _type: "album";
+  _createdAt: string;
+  _updatedAt: string;
+  _rev: string;
+  title?: string;
+  cover?: AltImage;
+  artist?: string;
+  tracks?: Array<{
+    title?: string;
+    file?: {
+      asset?: SanityFileAssetReference;
+      media?: unknown;
+      _type: "file";
+    };
+    url?: string;
+    duration?: string;
+    _type: "track";
+    _key: string;
+  }>;
+  links?: Array<{
+    label?: string;
+    url?: string;
+    _type: "albumLink";
+    _key: string;
+  }>;
+  wpId?: number;
+};
+
+export type Popup = {
+  _id: string;
+  _type: "popup";
+  _createdAt: string;
+  _updatedAt: string;
+  _rev: string;
+  title?: string;
+  sections?: Array<
+    {
+      _key: string;
+    } & LayoutBox
+  >;
+  width?: string;
+  wpId?: number;
+};
+
+export type Navigation = {
+  _id: string;
+  _type: "navigation";
+  _createdAt: string;
+  _updatedAt: string;
+  _rev: string;
+  title?: string;
+  items?: Array<{
+    label?: string;
+    link?: Link;
+    children?: Array<{
+      label?: string;
+      link?: Link;
+      _type: "navSubItem";
+      _key: string;
+    }>;
+    _type: "navItem";
+    _key: string;
+  }>;
+  wpId?: number;
+};
+
+export type PortfolioCategory = {
+  _id: string;
+  _type: "portfolioCategory";
+  _createdAt: string;
+  _updatedAt: string;
+  _rev: string;
+  title?: string;
+  slug?: Slug;
+  wpId?: number;
+};
+
+export type Slug = {
+  _type: "slug";
+  current?: string;
+  source?: string;
+};
+
+export type Portfolio = {
+  _id: string;
+  _type: "portfolio";
+  _createdAt: string;
+  _updatedAt: string;
+  _rev: string;
+  title?: string;
+  slug?: Slug;
+  coverImage?: AltImage;
+  categories?: Array<
+    {
+      _key: string;
+    } & PortfolioCategoryReference
+  >;
+  gallery?: Array<
+    {
+      _key: string;
+    } & AltImage
+  >;
+  sections?: Array<
+    {
+      _key: string;
+    } & LayoutBox
+  >;
+  galleryStyle?: "grid" | "masonry";
+  columns?: number;
+  seo?: Seo;
+  wpId?: number;
+};
+
 export type Page = {
   _id: string;
   _type: "page";
@@ -86,42 +727,13 @@ export type Page = {
   title?: string;
   slug?: Slug;
   parent?: PageReference;
-  body?: Array<
-    | {
-        children?: Array<{
-          marks?: Array<string>;
-          text?: string;
-          _type: "span";
-          _key: string;
-        }>;
-        style?:
-          "normal" | "h1" | "h2" | "h3" | "h4" | "h5" | "h6" | "blockquote";
-        listItem?: "bullet" | "number";
-        markDefs?: Array<{
-          href?: string;
-          _type: "link";
-          _key: string;
-        }>;
-        level?: number;
-        _type: "block";
-        _key: string;
-      }
-    | {
-        asset?: SanityImageAssetReference;
-        media?: unknown;
-        hotspot?: SanityImageHotspot;
-        crop?: SanityImageCrop;
-        _type: "image";
-        _key: string;
-      }
+  sections?: Array<
+    {
+      _key: string;
+    } & LayoutBox
   >;
   seo?: Seo;
-};
-
-export type Slug = {
-  _type: "slug";
-  current?: string;
-  source?: string;
+  wpId?: number;
 };
 
 export type SanityReleaseMetadata = {
@@ -260,14 +872,57 @@ export type Geopoint = {
 };
 
 export type AllSanitySchemaTypes =
+  | Background
+  | IconListDivider
+  | Colors
+  | About
   | SanityImageAssetReference
-  | Seo
+  | AltImage
   | PageReference
+  | PortfolioReference
+  | PopupReference
+  | Link
+  | BoxStyle
+  | Typography
+  | ResponsiveString
+  | Seo
+  | RichText
+  | HtmlEmbed
+  | NavigationReference
+  | Menu
+  | BookingForm
+  | AlbumReference
+  | MusicAlbum
+  | Banner
+  | IconBoxGrid
+  | IconBox
+  | SanityFileAssetReference
+  | AudioPlayer
+  | PortfolioCategoryReference
+  | PortfolioGrid
+  | Gallery
+  | Spacer
+  | Divider
+  | IconList
+  | Button
+  | Video
+  | ImageBlock
+  | TextBlock
+  | Heading
+  | LayoutBox
+  | Footer
+  | Header
   | SiteSettings
   | SanityImageCrop
   | SanityImageHotspot
-  | Page
+  | Redirect
+  | Album
+  | Popup
+  | Navigation
+  | PortfolioCategory
   | Slug
+  | Portfolio
+  | Page
   | SanityReleaseMetadata
   | SystemRelease
   | SanityImagePaletteSwatch
@@ -294,35 +949,7 @@ export type PAGES_QUERY_RESULT = Array<{
 export type PAGE_QUERY_RESULT = {
   _id: string;
   title: string | null;
-  body: Array<
-    | {
-        children?: Array<{
-          marks?: Array<string>;
-          text?: string;
-          _type: "span";
-          _key: string;
-        }>;
-        style?:
-          "blockquote" | "h1" | "h2" | "h3" | "h4" | "h5" | "h6" | "normal";
-        listItem?: "bullet" | "number";
-        markDefs?: Array<{
-          href?: string;
-          _type: "link";
-          _key: string;
-        }>;
-        level?: number;
-        _type: "block";
-        _key: string;
-      }
-    | {
-        asset?: SanityImageAssetReference;
-        media?: unknown;
-        hotspot?: SanityImageHotspot;
-        crop?: SanityImageCrop;
-        _type: "image";
-        _key: string;
-      }
-  > | null;
+  body: null;
   seo: Seo | null;
 } | null;
 

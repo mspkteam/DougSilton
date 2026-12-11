@@ -3,7 +3,7 @@
 ## Current phase
 1 — Website audit (Phase 0 complete)
 
-## Current task
+**Current task:** P4: Content migration — script Neon `wordpress` Elementor → Sanity docs (`scripts/migration/elementor_to_sanity`)
 P3: Architecture — design Sanity schemas + components from `functionality.json` widget inventory.
 
 ## Completed
@@ -46,3 +46,6 @@ files · WP attachments: 1,371 · Pages migrated: 0 · Real pages scraped: 59 ·
 Phase 3 architecture: map the 28 Elementor/Novo widget types to Sanity section schemas + React components
 (`data/manifests/functionality.json`), extract design tokens from `data/cache/assets/**.css` + `data/audit/design_tokens.json`.
 Optional from owner: theme zip (novo + novo-child) for exact original CSS/JS.
+
+| P3-01 | Design tokens extracted (`scripts/design/extract_tokens.py`), settings inventory (`scripts/audit/settings_inventory.py`); DESIGN_SYSTEM + ARCHITECTURE written | done |
+| P3-02 | Sanity schemas: layoutBox tree + 18 blocks, page/portfolio/category/menu/popup/album/redirect, header/footer/settings singletons. tsc/typegen/build/lint pass | done |

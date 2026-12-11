@@ -1,23 +1,15 @@
 import {DocumentIcon} from '@sanity/icons/Document'
-import {defineArrayMember, defineField, defineType} from 'sanity'
+import {defineField, defineType} from 'sanity'
+import {contentGroups, sectionsField, seoField, wpIdField} from './shared'
 
 export const page = defineType({
   name: 'page',
   title: 'Page',
   type: 'document',
   icon: DocumentIcon,
-  groups: [
-    {name: 'content', title: 'Content', default: true},
-    {name: 'seo', title: 'SEO'},
-  ],
+  groups: contentGroups,
   fields: [
-    defineField({
-      name: 'title',
-      title: 'Page title',
-      type: 'string',
-      group: 'content',
-      validation: (r) => r.required(),
-    }),
+    defineField({name: 'title', title: 'Page title', type: 'string', group: 'content', validation: (r) => r.required()}),
     defineField({
       name: 'slug',
       title: 'URL slug',
@@ -35,20 +27,12 @@ export const page = defineType({
       group: 'content',
       description: 'Optional. Nests this page under another, e.g. Dance → Memory Lane.',
     }),
-    defineField({
-      name: 'body',
-      title: 'Main content',
-      type: 'array',
-      group: 'content',
-      of: [defineArrayMember({type: 'block'}), defineArrayMember({type: 'image', options: {hotspot: true}})],
-    }),
-    defineField({name: 'seo', title: 'SEO', type: 'seo', group: 'seo'}),
+    sectionsField,
+    seoField,
+    wpIdField,
   ],
   preview: {
-    select: {title: 'title', slug: 'slug.current', parent: 'parent.title'},
-    prepare: ({title, slug, parent}) => ({
-      title,
-      subtitle: parent ? `${parent} → /${slug ?? ''}/` : `/${slug ?? ''}/`,
-    }),
+    select: {title: 'title', slug: 'slug.current', parent: 'parent.slug.current'},
+    prepare: ({title, slug, parent}) => ({title, subtitle: `/${parent ? parent + '/' : ''}${slug ?? ''}/`}),
   },
 })
