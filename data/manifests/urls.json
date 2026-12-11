@@ -1,1 +1,734 @@
-[]
+[
+ {
+  "url": "https://dougsilton.com/",
+  "sources": [
+   "sitemap",
+   "rest:pages"
+  ],
+  "wp_id": 1808,
+  "status": 200,
+  "location": null
+ },
+ {
+  "url": "https://dougsilton.com/about/",
+  "sources": [
+   "sitemap",
+   "rest:pages"
+  ],
+  "wp_id": 2341,
+  "status": 200,
+  "location": null
+ },
+ {
+  "url": "https://dougsilton.com/adventure/",
+  "sources": [
+   "sitemap",
+   "rest:pages"
+  ],
+  "wp_id": 3549,
+  "status": 200,
+  "location": null
+ },
+ {
+  "url": "https://dougsilton.com/adventure/adventures-a-dougs-life/",
+  "sources": [
+   "sitemap",
+   "rest:pages"
+  ],
+  "wp_id": 4617,
+  "status": 200,
+  "location": null
+ },
+ {
+  "url": "https://dougsilton.com/adventure/travel-videos/",
+  "sources": [
+   "sitemap",
+   "rest:pages"
+  ],
+  "wp_id": 4598,
+  "status": 200,
+  "location": null
+ },
+ {
+  "url": "https://dougsilton.com/agency/",
+  "sources": [
+   "sitemap",
+   "rest:pages"
+  ],
+  "wp_id": 2060,
+  "status": 200,
+  "location": null
+ },
+ {
+  "url": "https://dougsilton.com/author/admin_reri2peo/",
+  "sources": [
+   "sitemap"
+  ],
+  "status": 200,
+  "location": null
+ },
+ {
+  "url": "https://dougsilton.com/blog-horizontal/",
+  "sources": [
+   "sitemap",
+   "rest:pages"
+  ],
+  "wp_id": 2902,
+  "status": 200,
+  "location": null
+ },
+ {
+  "url": "https://dougsilton.com/calendar/",
+  "sources": [
+   "sitemap",
+   "rest:pages"
+  ],
+  "wp_id": 3720,
+  "status": 200,
+  "location": null
+ },
+ {
+  "url": "https://dougsilton.com/cart/",
+  "sources": [
+   "sitemap",
+   "rest:pages"
+  ],
+  "wp_id": 10,
+  "status": 200,
+  "location": null
+ },
+ {
+  "url": "https://dougsilton.com/checkout/",
+  "sources": [
+   "sitemap",
+   "rest:pages"
+  ],
+  "wp_id": 11,
+  "status": 200,
+  "location": null
+ },
+ {
+  "url": "https://dougsilton.com/contact-and-booking/",
+  "sources": [
+   "sitemap",
+   "rest:pages"
+  ],
+  "wp_id": 2399,
+  "status": 200,
+  "location": null
+ },
+ {
+  "url": "https://dougsilton.com/contacts-2/",
+  "sources": [
+   "sitemap",
+   "rest:pages"
+  ],
+  "wp_id": 4854,
+  "status": 200,
+  "location": null
+ },
+ {
+  "url": "https://dougsilton.com/dance/",
+  "sources": [
+   "sitemap",
+   "rest:pages"
+  ],
+  "wp_id": 3661,
+  "status": 200,
+  "location": null
+ },
+ {
+  "url": "https://dougsilton.com/dance/competition-videos/",
+  "sources": [
+   "sitemap",
+   "rest:pages"
+  ],
+  "wp_id": 4285,
+  "status": 200,
+  "location": null
+ },
+ {
+  "url": "https://dougsilton.com/dance/dance-concept-videos/",
+  "sources": [
+   "sitemap",
+   "rest:pages"
+  ],
+  "wp_id": 4251,
+  "status": 200,
+  "location": null
+ },
+ {
+  "url": "https://dougsilton.com/dance/dance-instructional-videos/",
+  "sources": [
+   "sitemap",
+   "rest:pages"
+  ],
+  "wp_id": 4204,
+  "status": 200,
+  "location": null
+ },
+ {
+  "url": "https://dougsilton.com/dance/dance-shoes/",
+  "sources": [
+   "sitemap",
+   "rest:pages"
+  ],
+  "wp_id": 4307,
+  "status": 200,
+  "location": null
+ },
+ {
+  "url": "https://dougsilton.com/dance/dance-silton-intensive/",
+  "sources": [
+   "sitemap",
+   "rest:pages"
+  ],
+  "wp_id": 4176,
+  "status": 200,
+  "location": null
+ },
+ {
+  "url": "https://dougsilton.com/dance/memory-lane/",
+  "sources": [
+   "sitemap",
+   "rest:pages"
+  ],
+  "wp_id": 4328,
+  "status": 200,
+  "location": null
+ },
+ {
+  "url": "https://dougsilton.com/dance/memory-lane/photo-gallery/",
+  "sources": [
+   "sitemap",
+   "rest:pages"
+  ],
+  "wp_id": 7488,
+  "status": 200,
+  "location": null
+ },
+ {
+  "url": "https://dougsilton.com/dance/press-promoters/",
+  "sources": [
+   "sitemap",
+   "rest:pages"
+  ],
+  "wp_id": 3730,
+  "status": 200,
+  "location": null
+ },
+ {
+  "url": "https://dougsilton.com/dance/press-promoters/marketing-photos/",
+  "sources": [
+   "sitemap",
+   "rest:pages"
+  ],
+  "wp_id": 5663,
+  "status": 200,
+  "location": null
+ },
+ {
+  "url": "https://dougsilton.com/dance/social-dance-video/",
+  "sources": [
+   "sitemap",
+   "rest:pages"
+  ],
+  "wp_id": 4265,
+  "status": 200,
+  "location": null
+ },
+ {
+  "url": "https://dougsilton.com/flowarts/",
+  "sources": [
+   "sitemap",
+   "rest:pages"
+  ],
+  "wp_id": 3477,
+  "status": 200,
+  "location": null
+ },
+ {
+  "url": "https://dougsilton.com/flowarts/fun-videos/",
+  "sources": [
+   "sitemap",
+   "rest:pages"
+  ],
+  "wp_id": 4378,
+  "status": 200,
+  "location": null
+ },
+ {
+  "url": "https://dougsilton.com/flowarts/instructional-videos/",
+  "sources": [
+   "sitemap",
+   "rest:pages"
+  ],
+  "wp_id": 4392,
+  "status": 200,
+  "location": null
+ },
+ {
+  "url": "https://dougsilton.com/horizontal/",
+  "sources": [
+   "sitemap",
+   "rest:pages"
+  ],
+  "wp_id": 2979,
+  "status": 200,
+  "location": null
+ },
+ {
+  "url": "https://dougsilton.com/jet-popup/convention-weekend-contract-popup/",
+  "sources": [
+   "sitemap"
+  ],
+  "status": 200,
+  "location": null
+ },
+ {
+  "url": "https://dougsilton.com/jet-popup/countries-traveled-popup/",
+  "sources": [
+   "sitemap"
+  ],
+  "status": 200,
+  "location": null
+ },
+ {
+  "url": "https://dougsilton.com/jet-popup/dance-awards-pdf-popup-2/",
+  "sources": [
+   "sitemap"
+  ],
+  "status": 200,
+  "location": null
+ },
+ {
+  "url": "https://dougsilton.com/jet-popup/dance-awards-pdf-popup/",
+  "sources": [
+   "sitemap"
+  ],
+  "status": 200,
+  "location": null
+ },
+ {
+  "url": "https://dougsilton.com/jet-popup/flow-arts-background-popup/",
+  "sources": [
+   "sitemap"
+  ],
+  "status": 200,
+  "location": null
+ },
+ {
+  "url": "https://dougsilton.com/jet-popup/photo-resume/",
+  "sources": [
+   "sitemap"
+  ],
+  "status": 200,
+  "location": null
+ },
+ {
+  "url": "https://dougsilton.com/jet-popup/ten-pieces-initiative/",
+  "sources": [
+   "sitemap"
+  ],
+  "status": 200,
+  "location": null
+ },
+ {
+  "url": "https://dougsilton.com/jet-popup/trail-saint-initiative-popup/",
+  "sources": [
+   "sitemap"
+  ],
+  "status": 200,
+  "location": null
+ },
+ {
+  "url": "https://dougsilton.com/jet-popup/trail-saint-initiative/",
+  "sources": [
+   "sitemap"
+  ],
+  "status": 200,
+  "location": null
+ },
+ {
+  "url": "https://dougsilton.com/jet-popup/videography-resume-pdf-popup/",
+  "sources": [
+   "sitemap"
+  ],
+  "status": 200,
+  "location": null
+ },
+ {
+  "url": "https://dougsilton.com/my-account/",
+  "sources": [
+   "sitemap",
+   "rest:pages"
+  ],
+  "wp_id": 12,
+  "status": 200,
+  "location": null
+ },
+ {
+  "url": "https://dougsilton.com/photography/",
+  "sources": [
+   "sitemap",
+   "rest:pages"
+  ],
+  "wp_id": 3572,
+  "status": 200,
+  "location": null
+ },
+ {
+  "url": "https://dougsilton.com/photography/online-exhibitions/",
+  "sources": [
+   "sitemap",
+   "rest:pages"
+  ],
+  "wp_id": 9660,
+  "status": 200,
+  "location": null
+ },
+ {
+  "url": "https://dougsilton.com/photography/photography-portfolio/",
+  "sources": [
+   "sitemap",
+   "rest:pages"
+  ],
+  "wp_id": 4341,
+  "status": 200,
+  "location": null
+ },
+ {
+  "url": "https://dougsilton.com/productions/",
+  "sources": [
+   "sitemap",
+   "rest:pages"
+  ],
+  "wp_id": 3540,
+  "status": 200,
+  "location": null
+ },
+ {
+  "url": "https://dougsilton.com/productions/audio-production/",
+  "sources": [
+   "sitemap",
+   "rest:pages"
+  ],
+  "wp_id": 6210,
+  "status": 200,
+  "location": null
+ },
+ {
+  "url": "https://dougsilton.com/productions/collaborations/",
+  "sources": [
+   "sitemap",
+   "rest:pages"
+  ],
+  "wp_id": 4582,
+  "status": 200,
+  "location": null
+ },
+ {
+  "url": "https://dougsilton.com/productions/video-lighting-production/",
+  "sources": [
+   "sitemap",
+   "rest:pages"
+  ],
+  "wp_id": 4528,
+  "status": 200,
+  "location": null
+ },
+ {
+  "url": "https://dougsilton.com/pt-music-album/audio-tracks/",
+  "sources": [
+   "sitemap"
+  ],
+  "status": 200,
+  "location": null
+ },
+ {
+  "url": "https://dougsilton.com/pt-portfolio-category/dance-protection/",
+  "sources": [
+   "sitemap"
+  ],
+  "status": 200,
+  "location": null
+ },
+ {
+  "url": "https://dougsilton.com/pt-portfolio-category/memory-lane-2/",
+  "sources": [
+   "sitemap"
+  ],
+  "status": 200,
+  "location": null
+ },
+ {
+  "url": "https://dougsilton.com/pt-portfolio-category/memory-lane/",
+  "sources": [
+   "sitemap"
+  ],
+  "status": 200,
+  "location": null
+ },
+ {
+  "url": "https://dougsilton.com/pt-portfolio-category/online-exhibitions-for-explanation/",
+  "sources": [
+   "sitemap"
+  ],
+  "status": 200,
+  "location": null
+ },
+ {
+  "url": "https://dougsilton.com/pt-portfolio-category/online-exhibitions/",
+  "sources": [
+   "sitemap"
+  ],
+  "status": 200,
+  "location": null
+ },
+ {
+  "url": "https://dougsilton.com/pt-portfolio-category/photography/",
+  "sources": [
+   "sitemap"
+  ],
+  "status": 200,
+  "location": null
+ },
+ {
+  "url": "https://dougsilton.com/pt-portfolio-category/press-promoters/",
+  "sources": [
+   "sitemap"
+  ],
+  "status": 200,
+  "location": null
+ },
+ {
+  "url": "https://dougsilton.com/pt-portfolio/a-young-doug/",
+  "sources": [
+   "sitemap"
+  ],
+  "status": 200,
+  "location": null
+ },
+ {
+  "url": "https://dougsilton.com/pt-portfolio/albino-time/",
+  "sources": [
+   "sitemap"
+  ],
+  "status": 200,
+  "location": null
+ },
+ {
+  "url": "https://dougsilton.com/pt-portfolio/alex-and-sofia-milonga/",
+  "sources": [
+   "sitemap"
+  ],
+  "status": 200,
+  "location": null
+ },
+ {
+  "url": "https://dougsilton.com/pt-portfolio/bootsy-smokie-brie/",
+  "sources": [
+   "sitemap"
+  ],
+  "status": 200,
+  "location": null
+ },
+ {
+  "url": "https://dougsilton.com/pt-portfolio/brie-golden-breeze-april-2025/",
+  "sources": [
+   "sitemap"
+  ],
+  "status": 200,
+  "location": null
+ },
+ {
+  "url": "https://dougsilton.com/pt-portfolio/carlito-the-beginner/",
+  "sources": [
+   "sitemap"
+  ],
+  "status": 200,
+  "location": null
+ },
+ {
+  "url": "https://dougsilton.com/pt-portfolio/cuba-2023/",
+  "sources": [
+   "sitemap"
+  ],
+  "status": 200,
+  "location": null
+ },
+ {
+  "url": "https://dougsilton.com/pt-portfolio/dallas-swindle/",
+  "sources": [
+   "sitemap"
+  ],
+  "status": 200,
+  "location": null
+ },
+ {
+  "url": "https://dougsilton.com/pt-portfolio/dirtnap/",
+  "sources": [
+   "sitemap"
+  ],
+  "status": 200,
+  "location": null
+ },
+ {
+  "url": "https://dougsilton.com/pt-portfolio/dougs-dance-career/",
+  "sources": [
+   "sitemap"
+  ],
+  "status": 200,
+  "location": null
+ },
+ {
+  "url": "https://dougsilton.com/pt-portfolio/images-for-photography-page/",
+  "sources": [
+   "sitemap"
+  ],
+  "status": 200,
+  "location": null
+ },
+ {
+  "url": "https://dougsilton.com/pt-portfolio/irl-vmac-2024/",
+  "sources": [
+   "sitemap"
+  ],
+  "status": 200,
+  "location": null
+ },
+ {
+  "url": "https://dougsilton.com/pt-portfolio/irl-vmac-2025/",
+  "sources": [
+   "sitemap"
+  ],
+  "status": 200,
+  "location": null
+ },
+ {
+  "url": "https://dougsilton.com/pt-portfolio/marketing-photos/",
+  "sources": [
+   "sitemap"
+  ],
+  "status": 200,
+  "location": null
+ },
+ {
+  "url": "https://dougsilton.com/pt-portfolio/marketing-videos/",
+  "sources": [
+   "sitemap"
+  ],
+  "status": 200,
+  "location": null
+ },
+ {
+  "url": "https://dougsilton.com/pt-portfolio/miss-elizabeth-lizzy-bennett-oct-13-2008-jan-12-2025/",
+  "sources": [
+   "sitemap"
+  ],
+  "status": 200,
+  "location": null
+ },
+ {
+  "url": "https://dougsilton.com/pt-portfolio/nepal-sagarmata-2024/",
+  "sources": [
+   "sitemap"
+  ],
+  "status": 200,
+  "location": null
+ },
+ {
+  "url": "https://dougsilton.com/pt-portfolio/permanent-collection/",
+  "sources": [
+   "sitemap"
+  ],
+  "status": 200,
+  "location": null
+ },
+ {
+  "url": "https://dougsilton.com/pt-portfolio/pest-control-march-2025/",
+  "sources": [
+   "sitemap"
+  ],
+  "status": 200,
+  "location": null
+ },
+ {
+  "url": "https://dougsilton.com/pt-portfolio/photography-portfolio-project/",
+  "sources": [
+   "sitemap"
+  ],
+  "status": 200,
+  "location": null
+ },
+ {
+  "url": "https://dougsilton.com/pt-portfolio/pix-with-celebrities/",
+  "sources": [
+   "sitemap"
+  ],
+  "status": 200,
+  "location": null
+ },
+ {
+  "url": "https://dougsilton.com/pt-portfolio/that-one-time-on-a-yacht-in-wa/",
+  "sources": [
+   "sitemap"
+  ],
+  "status": 200,
+  "location": null
+ },
+ {
+  "url": "https://dougsilton.com/pt-portfolio/yin-and-yang-april-2025/",
+  "sources": [
+   "sitemap"
+  ],
+  "status": 200,
+  "location": null
+ },
+ {
+  "url": "https://dougsilton.com/recording-studio/",
+  "sources": [
+   "sitemap",
+   "rest:pages"
+  ],
+  "wp_id": 2265,
+  "status": 200,
+  "location": null
+ },
+ {
+  "url": "https://dougsilton.com/services/",
+  "sources": [
+   "sitemap",
+   "rest:pages"
+  ],
+  "wp_id": 2360,
+  "status": 200,
+  "location": null
+ },
+ {
+  "url": "https://dougsilton.com/shop/",
+  "sources": [
+   "sitemap",
+   "rest:pages"
+  ],
+  "wp_id": 9,
+  "status": 200,
+  "location": null
+ },
+ {
+  "url": "https://dougsilton.com/yprm_footer_builder/footer-simple-elementor/",
+  "sources": [
+   "sitemap"
+  ],
+  "status": 200,
+  "location": null
+ },
+ {
+  "url": "https://dougsilton.com/yprm_header_builder/left-logo/",
+  "sources": [
+   "sitemap"
+  ],
+  "status": 200,
+  "location": null
+ }
+]

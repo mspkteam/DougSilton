@@ -16,3 +16,4 @@ dist/
 .vercel/
 test-results/
 playwright-report/
+data/audit/

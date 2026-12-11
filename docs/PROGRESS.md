@@ -1,20 +1,29 @@
 # Progress
 
 ## Current phase
-0 — Initialisation
+1 — Website audit (Phase 0 complete)
 
 ## Current task
-Awaiting the full master prompt to populate `docs/PROJECT_CONTEXT.md` and finalise requirements.
+P1-03: Playwright crawl of all 82 URLs → HTML snapshots, per-page content/SEO/heading extraction, screenshots.
 
 ## Completed
-- 2026-12-11: Lean project scaffold (CLAUDE.md, 8 skills, core docs, manifest dir, .gitignore, git init).
+- P0-01 Verified: lean scaffold (CLAUDE.md, 8 skills, docs, manifests, .gitignore, git). Commit 213f5d0.
+- P0-02 Verified: master prompt condensed into `docs/PROJECT_CONTEXT.md`.
+- P1-01 Verified: source inventory (`scripts/audit/inspect_sources.py`) — WXR, SQL, uploads listing.
+- P1-02 Verified: live URL discovery (`scripts/audit/discover_urls.py`) — 82 URLs, all 200.
 
-## Source inventory
-SQL dump (54 MB), WXR export (7 MB), uploads.zip (1.67 GB), pt-addons.zip (2 MB) — in project root, git-ignored.
+## Metrics (from inventories)
+Pages discovered: 38 pages + 23 portfolio + 7 portfolio categories + 1 music album · Assets in uploads: 15,478
+files · WP attachments: 1,371 · Pages migrated: 0 · Assets mapped: 0
 
-## Blockers
-- Master prompt not yet provided (full requirements).
-- Live site URL / access details, Sanity project, Neon project, Vercel + GitHub accounts not yet configured.
+## Blockers / decisions needed
+- B1 Theme files (Novo + novo-child) not provided — needed for exact CSS/JS behaviour reference (live computed styles can substitute partly).
+- B2 Decide fate of demo/unused pages: /agency/ /blog-horizontal/ /horizontal/ /services/ /recording-studio/ /contacts-2/ /shop/ /cart/ /checkout/ /my-account/ (proposal: exclude + 301 to relevant section after crawl confirms they are demo content).
+- B3 Accounts not yet available: GitHub repo, Vercel, Sanity project, Neon project, email provider.
+- B4 Owner should audit live WordPress (hidden casino links + wp-file-manager) — see WEBSITE_AUDIT S1–S3.
+
+## Known issues
+(none yet)
 
 ## Next action
-Receive master prompt → extract requirements into PROJECT_CONTEXT.md → start website audit (scripted extraction of WXR + SQL + uploads inventory).
+Install Playwright locally (scripts workspace) and build the cached crawler (`scripts/audit/crawl.ts`): HTML snapshot, extracted content/SEO JSON, menu link resolution, screenshots at 7 viewports for priority templates first.

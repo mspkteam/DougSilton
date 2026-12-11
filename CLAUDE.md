@@ -1,6 +1,7 @@
 # DougSilton.com Migration — Project Memory
 
 ## Mission
+Source site: https://dougsilton.com/ (WordPress, Novo theme + PT Addons). NOT a redesign.
 Migrate DougSilton.com (WordPress) to Next.js + Sanity CMS + Neon PostgreSQL, hosted on Vercel via GitHub,
 with exact visual fidelity, complete content/asset integrity, functional equivalence, and production-grade security.
 
@@ -21,7 +22,12 @@ with exact visual fidelity, complete content/asset integrity, functional equival
 - Neon: application data only (form submissions, logs, non-editorial records).
 - Manifests (`data/manifests/*.json`): migration state; single source of truth per type.
 
-## Mandatory rules
+## Mandatory rules (full list: docs/PROJECT_CONTEXT.md §16)
+- No redesign, no rewritten/invented/placeholder content, no stock images, no guessed image mappings.
+- Source site may be compromised (casino spam, PHP notices): sanitise, exclude spam/malicious code, flag ambiguity.
+- Approval required: credentials, material design change, removed functionality, paid services, destructive ops,
+  production data/deploy, DNS, scope change. Otherwise work autonomously and record decisions.
+- Never fabricate test results or progress; visual ≠ functionally verified.
 - Never commit source dumps, uploads, `.env*`, or secrets. Never echo credentials in output.
 - Treat SQL dump as sensitive (contains user records / password hashes).
 - Script-first: anything repetitive (hashing, matching, crawling, diffing, uploads) is a script in `scripts/`.
