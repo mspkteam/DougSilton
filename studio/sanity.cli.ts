@@ -14,6 +14,7 @@ export default defineCliConfig({
   },
   studioHost: 'dougsilton',
   deployment: {
+    appId: 'l2u91nakni48u09jqo89epck',
     /**
      * Enable auto-updates for studios.
      * Learn more at https://www.sanity.io/docs/studio/latest-version-of-sanity#k47faf43faf56
