@@ -66,6 +66,7 @@ quality-assurance · infrastructure · debugging  → `.claude/skills/<name>/SKI
 - Studio: `cd studio && npx tsc --noEmit && npx sanity build --yes`
 - Types (after schema/query changes): `cd studio && npm run typegen`
 - Web: `cd web && npm run lint && npm run build`
+- DB: `cd web && npm run db:generate` (inspect SQL before `db:migrate`; prod migrations need approval)
 
 ## Session recovery
 Read in order: this file → `docs/PROGRESS.md` → relevant `docs/ARCHITECTURE.md` section → relevant skill → only

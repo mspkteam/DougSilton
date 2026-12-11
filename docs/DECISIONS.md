@@ -12,3 +12,5 @@
 | 2026-12-11 | Next 16 Cache Components: Sanity reads via `'use cache'` functions tagged `sanity` | Required by Cache Components; enables tag revalidation from publish webhook |
 | 2026-12-11 | `trailingSlash: true` in Next config | Matches WordPress `/%postname%/` URLs |
 | 2026-12-11 | GitHub repo stays public | Owner decision; keep secrets and source dumps out of git |
+| 2026-12-11 | Neon via `@neondatabase/serverless` HTTP driver + Drizzle; migrations with drizzle-kit using unpooled URL | Serverless-friendly on Vercel; pgbouncer unsuitable for DDL |
+| 2026-12-11 | `enquiries` stores hashed IP + dedupe key, no raw IP | Rate limiting / duplicate protection with minimal personal data |
