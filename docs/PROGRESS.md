@@ -14,7 +14,10 @@ P1-03: Playwright crawl of all 82 URLs → HTML snapshots, per-page content/SEO/
   initial schema (page, siteSettings singleton, seo), singleton protection, desk structure, TypeGen, cached
   Sanity fetch helpers. Studio tsc + build pass; web lint + build pass; prod server smoke test OK.
 - P5-01 Implemented: Drizzle + Neon (`web/src/db`), `enquiries` table mirroring the original Booking Form;
-  migration `drizzle/migrations/0000_*.sql` generated + inspected (additive only). NOT yet applied (awaiting approval).
+  migration `0000` applied to Neon (public.enquiries).
+- P5-02 Verified: WordPress MySQL dump imported into Neon schema `wordpress` (104 tables, 21,686 rows, all counts
+  match; content cross-checked with WXR) via `scripts/migration/import_wp_to_neon.py`. Migration scripts should query
+  this schema instead of parsing the dump.
 - P1-02 Verified: live URL discovery (`scripts/audit/discover_urls.py`) — 82 URLs, all 200.
 
 ## Metrics (from inventories)

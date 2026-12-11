@@ -19,7 +19,8 @@ with exact visual fidelity, complete content/asset integrity, functional equival
 
 ## Data ownership
 - Sanity: all editorial content, pages, galleries, images, SEO, navigation, site settings.
-- Neon: application data only (form submissions, logs, non-editorial records).
+- Neon `public`: application data (enquiries). Neon `wordpress`: read-only archive of the WP database — query it
+  for migration work (`wordpress.posts`, `wordpress.postmeta` incl. `_elementor_data`, `wordpress.options` …).
 - Manifests (`data/manifests/*.json`): migration state; single source of truth per type.
 
 ## Mandatory rules (full list: docs/PROJECT_CONTEXT.md §16)

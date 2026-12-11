@@ -14,3 +14,4 @@
 | 2026-12-11 | GitHub repo stays public | Owner decision; keep secrets and source dumps out of git |
 | 2026-12-11 | Neon via `@neondatabase/serverless` HTTP driver + Drizzle; migrations with drizzle-kit using unpooled URL | Serverless-friendly on Vercel; pgbouncer unsuitable for DDL |
 | 2026-12-11 | `enquiries` stores hashed IP + dedupe key, no raw IP | Rate limiting / duplicate protection with minimal personal data |
+| 2026-12-11 | WordPress DB imported into Neon schema `wordpress` (read-only archive, prefix stripped); drizzle-kit limited to `public` | Owner request; single queryable migration source; app data stays isolated in `public` |
