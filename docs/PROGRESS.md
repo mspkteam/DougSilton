@@ -3,7 +3,7 @@
 ## Current phase
 1 — Website audit (Phase 0 complete)
 
-**Current task:** P4: Content migration — import generated NDJSON into Sanity (awaiting owner approval for `production` dataset).
+**Current task:** P5: Frontend — SectionRenderer + block components rendering the imported Sanity content.
 
 ## Completed
 - P0-01 Verified: lean scaffold (CLAUDE.md, 8 skills, docs, manifests, .gitignore, git). Commit 213f5d0.
@@ -28,7 +28,7 @@
 
 ## Metrics (from inventories)
 Pages discovered: 38 pages + 23 portfolio + 7 portfolio categories + 1 music album · Assets in uploads: 15,478
-files · WP attachments: 1,371 · Pages migrated: 0 · Real pages scraped: 59 · Attachments used: 629 (all mapped) · Assets migrated: 0
+files · WP attachments: 1,371 · Pages migrated: 28 (+23 portfolio) · Real pages scraped: 59 · Attachments used: 629 (all mapped) · Assets migrated: 562 unique (630 paths)
 
 ## Blockers / decisions needed
 - B1 Theme files (Novo + novo-child) not provided — needed for exact CSS/JS behaviour reference (live computed styles can substitute partly).
@@ -54,4 +54,6 @@ Optional from owner: theme zip (novo + novo-child) for exact original CSS/JS.
 **Flags for owner:** links to /about-me/ (7, home banner) and /flow-arts/ (2) are 404 on live — kept as-is; album "Audio Tracks" uses the same MP3 for 3 tracks (source data); theme social links are `#` placeholders (not migrated).
 **Not yet migrated (pending):** header side-panel content (sidebar widgets — widget_block contains spam, review needed); jet-popup display settings (width/trigger); booking-form field definitions (form 3880 → web component).
 
-**Next action:** with owner approval, `cd studio && npx sanity dataset import ../data/cache/sanity/import.ndjson production --replace`, then `npx sanity documents validate`, then Phase 5 frontend (SectionRenderer + block components).
+| P4-03 | Imported into Sanity `production` (owner approved 2026-12-11): 98 docs, 549 images + 13 files (= 562 unique contents of 630 paths, deduped by hash). `sanity documents validate`: 98 valid, 0 errors, 0 warnings, all references exist | done |
+
+**Next action:** Phase 5 frontend — `SectionRenderer` (layoutBox → flex + per-breakpoint CSS) and block components per `docs/ARCHITECTURE.md`; real routing from Sanity slugs (fixes K1); header/footer/menus; then visual comparison against the live site.
