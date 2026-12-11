@@ -21,3 +21,9 @@
 | 2026-12-11 | uploads.zip names are double-encoded (UTF-8 → cp866 → UTF-8 → read as cp437); listing script reverses it | Needed to match macOS screenshot names (U+202F) |
 | 2026-12-11 | Content import via Python → NDJSON (`_sanityAsset: image@file://…`) + `sanity dataset import --replace` | Uses logged-in CLI auth (no write token to manage), deterministic `_id`s make it idempotent, assets uploaded by the CLI |
 | 2026-12-11 | Theme zip not used (owner: infected). Design taken from live compiled CSS + theme options in DB | Safer, sufficient for fidelity |
+| 2026-12-11 | Internal links that WordPress resolves via `redirect_guess_404_permalink` (verified live: /memory-lane/ → /dance/memory-lane/) are migrated as references to the page they land on; links that 404 on live (/about-me/, /flow-arts/) kept unchanged and flagged | Functional equivalence, no guessing beyond WP's own rule |
+| 2026-12-11 | Grid references to deleted projects/terms (4324, 4326, 3739, 3741, term 36) dropped | Elementor/WP skip them when rendering |
+| 2026-12-11 | Self-hosted PDF iframes (resumes, contracts) → new `pdfEmbed` block with the PDF as a Sanity file; other HTML embeds only for allow-listed iframe hosts | Keep PDFs in CMS; no arbitrary HTML |
+| 2026-12-11 | Header modelled as structured fields (logo text, menu, side-panel toggle) mirroring Novo header builder 1747 | Builder has no Elementor tree |
+| 2026-12-11 | Link object: with a page reference, `url` holds only the suffix (`?query` / `#anchor`) | Preserves booking-form prefill query (`?service_type=…`) |
+| 2026-12-11 | Theme social links (`#` placeholders) not migrated | Placeholder content |

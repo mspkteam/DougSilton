@@ -165,6 +165,25 @@ export type RichText = Array<{
   _key: string;
 }>;
 
+export type SanityFileAssetReference = {
+  _ref: string;
+  _type: "reference";
+  _weak?: boolean;
+  [internalGroqTypeReferenceTo]?: "sanity.fileAsset";
+};
+
+export type PdfEmbed = {
+  _type: "pdfEmbed";
+  file?: {
+    asset?: SanityFileAssetReference;
+    media?: unknown;
+    _type: "file";
+  };
+  width?: string;
+  height?: string;
+  box?: BoxStyle;
+};
+
 export type HtmlEmbed = {
   _type: "htmlEmbed";
   code?: string;
@@ -248,7 +267,7 @@ export type IconBoxGrid = {
   items?: Array<{
     icon?: string;
     title?: string;
-    text?: string;
+    text?: RichText;
     link?: Link;
     _type: "iconBoxItem";
     _key: string;
@@ -274,13 +293,6 @@ export type IconBox = {
   borderWidth?: string;
   titleTypography?: Typography;
   box?: BoxStyle;
-};
-
-export type SanityFileAssetReference = {
-  _ref: string;
-  _type: "reference";
-  _weak?: boolean;
-  [internalGroqTypeReferenceTo]?: "sanity.fileAsset";
 };
 
 export type AudioPlayer = {
@@ -500,6 +512,9 @@ export type LayoutBox = {
     | ({
         _key: string;
       } & HtmlEmbed)
+    | ({
+        _key: string;
+      } & PdfEmbed)
   >;
   link?: Link;
   direction?: ResponsiveString;
@@ -537,6 +552,13 @@ export type Header = {
   _createdAt: string;
   _updatedAt: string;
   _rev: string;
+  logoText?: string;
+  navigation?: NavigationReference;
+  sidebarToggle?: boolean;
+  sidebarWord?: string;
+  position?: "fixed" | "static";
+  menuHoverStyle?: string;
+  submenuBorderColor?: string;
   sections?: Array<
     {
       _key: string;
@@ -624,6 +646,8 @@ export type Album = {
     _type: "track";
     _key: string;
   }>;
+  releaseDate?: string;
+  allowDownload?: boolean;
   links?: Array<{
     label?: string;
     url?: string;
@@ -707,6 +731,7 @@ export type Portfolio = {
       _key: string;
     } & AltImage
   >;
+  externalLink?: Link;
   sections?: Array<
     {
       _key: string;
@@ -887,6 +912,8 @@ export type AllSanitySchemaTypes =
   | ResponsiveString
   | Seo
   | RichText
+  | SanityFileAssetReference
+  | PdfEmbed
   | HtmlEmbed
   | NavigationReference
   | Menu
@@ -896,7 +923,6 @@ export type AllSanitySchemaTypes =
   | Banner
   | IconBoxGrid
   | IconBox
-  | SanityFileAssetReference
   | AudioPlayer
   | PortfolioCategoryReference
   | PortfolioGrid

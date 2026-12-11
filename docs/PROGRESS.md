@@ -3,8 +3,7 @@
 ## Current phase
 1 — Website audit (Phase 0 complete)
 
-**Current task:** P4: Content migration — script Neon `wordpress` Elementor → Sanity docs (`scripts/migration/elementor_to_sanity`)
-P3: Architecture — design Sanity schemas + components from `functionality.json` widget inventory.
+**Current task:** P4: Content migration — import generated NDJSON into Sanity (awaiting owner approval for `production` dataset).
 
 ## Completed
 - P0-01 Verified: lean scaffold (CLAUDE.md, 8 skills, docs, manifests, .gitignore, git). Commit 213f5d0.
@@ -50,4 +49,9 @@ Optional from owner: theme zip (novo + novo-child) for exact original CSS/JS.
 | P3-01 | Design tokens extracted (`scripts/design/extract_tokens.py`), settings inventory (`scripts/audit/settings_inventory.py`); DESIGN_SYSTEM + ARCHITECTURE written | done |
 | P3-02 | Sanity schemas: layoutBox tree + 18 blocks, page/portfolio/category/menu/popup/album/redirect, header/footer/settings singletons. tsc/typegen/build/lint pass | done |
 
-**Next action:** write `scripts/migration/elementor_to_sanity.py`: read Neon `wordpress` (pages, pt-portfolio, jet-popup, header 1747, footer 3385, menus, album) → map Elementor settings to schema (`studio/schemaTypes`, settings list in `data/audit/settings_inventory.json`, resolve `__globals__` via DESIGN_SYSTEM kit colours) → `data/cache/sanity/import.ndjson` with images as `_sanityAsset` from `source/uploads` via `assets.json`. Dry-run report first, then `cd studio && npx sanity dataset import ../data/cache/sanity/import.ndjson production --replace`.
+| P4-02 | `scripts/migration/elementor_to_sanity.py` (dry-run default, `--write`): 98 docs (28 pages, 23 portfolios + 527 gallery photos, 25 categories, 10 popups, 8 menus, 1 album, header, footer, siteSettings); 630 assets extracted to `source/uploads` (mis-encoded zip names matched by skeleton+size); 0 unresolved assets, 0 dangling refs, all fields validated against `studio/schema.json`. Schema additions: pdfEmbed block, header builder fields, portfolio externalLink, album releaseDate/allowDownload, iconBoxItem rich text. tsc/build/typegen pass | done |
+
+**Flags for owner:** links to /about-me/ (7, home banner) and /flow-arts/ (2) are 404 on live — kept as-is; album "Audio Tracks" uses the same MP3 for 3 tracks (source data); theme social links are `#` placeholders (not migrated).
+**Not yet migrated (pending):** header side-panel content (sidebar widgets — widget_block contains spam, review needed); jet-popup display settings (width/trigger); booking-form field definitions (form 3880 → web component).
+
+**Next action:** with owner approval, `cd studio && npx sanity dataset import ../data/cache/sanity/import.ndjson production --replace`, then `npx sanity documents validate`, then Phase 5 frontend (SectionRenderer + block components).

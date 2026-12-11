@@ -58,6 +58,8 @@ export const album = defineType({
     defineField({name: 'tracks', type: 'array', of: [defineArrayMember({type: 'object', name: 'track', fields: [
       {name: 'title', type: 'string'}, {name: 'file', type: 'file', options: {accept: 'audio/*'}}, {name: 'url', type: 'url'}, {name: 'duration', type: 'string'},
     ], preview: {select: {title: 'title', subtitle: 'duration'}}})]}),
+    defineField({name: 'releaseDate', type: 'date'}),
+    defineField({name: 'allowDownload', title: 'Show download buttons', type: 'boolean'}),
     defineField({name: 'links', type: 'array', of: [defineArrayMember({type: 'object', name: 'albumLink', fields: [{name: 'label', type: 'string'}, {name: 'url', type: 'url'}]})]}),
     wpIdField,
   ],

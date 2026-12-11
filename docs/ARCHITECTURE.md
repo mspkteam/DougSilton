@@ -19,7 +19,7 @@
 - Fonts self-hosted via `next/font`. Images via Sanity CDN with original dimensions.
 
 ## Migration
-`scripts/migration/elementor_to_sanity.*`: Neon `wordpress` → Sanity documents (deterministic IDs `wp-<type>-<id>`),
+`scripts/migration/elementor_to_sanity.py`: Neon `wordpress` → `data/cache/sanity/import.ndjson` + `report.json` (deterministic IDs `wp-<type>-<id>`; link `url` = suffix when `page` is set),
 images uploaded once by checksum (from `assets.json`), dry-run first, idempotent.
 
 ## Data

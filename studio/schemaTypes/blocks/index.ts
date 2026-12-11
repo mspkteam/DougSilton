@@ -185,7 +185,7 @@ export const iconBox = block('iconBox', 'Icon box', [
 
 export const iconBoxGrid = block('iconBoxGrid', 'Icon boxes (grid)', [
   defineField({name: 'items', type: 'array', of: [defineArrayMember({type: 'object', name: 'iconBoxItem', fields: [
-    {name: 'icon', type: 'string'}, {name: 'title', type: 'string'}, {name: 'text', type: 'text', rows: 3}, {name: 'link', type: 'link'},
+    {name: 'icon', type: 'string'}, {name: 'title', type: 'string'}, {name: 'text', type: 'richText'}, {name: 'link', type: 'link'},
   ], preview: {select: {title: 'title'}}})]}),
   defineField({name: 'columns', type: 'responsiveString', group: style}),
   defineField({name: 'iconSize', type: 'string', group: style}),
@@ -235,8 +235,14 @@ export const htmlEmbed = block('htmlEmbed', 'Embed (map, video, widget)', [
   defineField({name: 'code', type: 'text', rows: 6, description: 'Only trusted embeds (Google Maps, YouTube, Ko-fi…). Scripts are removed.'}),
 ], {title: 'code'})
 
+export const pdfEmbed = block('pdfEmbed', 'PDF viewer', [
+  defineField({name: 'file', title: 'PDF file', type: 'file', options: {accept: 'application/pdf'}, validation: (r) => r.required()}),
+  defineField({name: 'width', type: 'string', group: style, description: 'e.g. 100%'}),
+  defineField({name: 'height', type: 'string', group: style, description: 'e.g. 900px'}),
+], {title: 'file.asset.originalFilename'})
+
 export const blockTypes = [
   heading, textBlock, imageBlock, video, button, iconList, divider, spacer, gallery, portfolioGrid,
-  audioPlayer, iconBox, iconBoxGrid, banner, musicAlbum, bookingForm, menu, htmlEmbed,
+  audioPlayer, iconBox, iconBoxGrid, banner, musicAlbum, bookingForm, menu, htmlEmbed, pdfEmbed,
 ]
 export const blockMembers = blockTypes.map((t) => defineArrayMember({type: t.name}))

@@ -27,6 +27,7 @@ export const portfolio = defineType({
     defineField({name: 'coverImage', title: 'Cover image', type: 'altImage', group: 'content'}),
     defineField({name: 'categories', type: 'array', group: 'content', of: [defineArrayMember({type: 'reference', to: [{type: 'portfolioCategory'}]})]}),
     defineField({name: 'gallery', title: 'Photos', type: 'array', group: 'content', of: [defineArrayMember({type: 'altImage'})], options: {layout: 'grid'}, description: 'Drag to reorder.'}),
+    defineField({name: 'externalLink', title: 'Link project to', type: 'link', group: 'content', description: 'Optional. Grid tiles open this instead of the project page.'}),
     sectionsField,
     defineField({name: 'galleryStyle', type: 'string', group: 'layout', options: {list: ['grid', 'masonry']}}),
     defineField({name: 'columns', type: 'number', group: 'layout'}),

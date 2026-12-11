@@ -1,16 +1,31 @@
 import {defineArrayMember, defineField, defineType} from 'sanity'
 
-const make = (name: string, title: string) =>
-  defineType({
-    name,
-    title,
-    type: 'document',
-    fields: [
-      defineField({name: 'sections', title: 'Layout', type: 'array', of: [defineArrayMember({type: 'layoutBox'})]}),
-      defineField({name: 'wpId', type: 'number', readOnly: true, hidden: true}),
-    ],
-    preview: {prepare: () => ({title})},
-  })
+const wpId = defineField({name: 'wpId', type: 'number', readOnly: true, hidden: true})
+const sections = defineField({name: 'sections', title: 'Layout', type: 'array', of: [defineArrayMember({type: 'layoutBox'})]})
 
-export const header = make('header', 'Header')
-export const footer = make('footer', 'Footer')
+/** Header = Novo header builder (logo text, side-panel toggle, main menu). */
+export const header = defineType({
+  name: 'header',
+  title: 'Header',
+  type: 'document',
+  fields: [
+    defineField({name: 'logoText', title: 'Logo text', type: 'string'}),
+    defineField({name: 'navigation', title: 'Main menu', type: 'reference', to: [{type: 'navigation'}]}),
+    defineField({name: 'sidebarToggle', title: 'Show side-panel button', type: 'boolean'}),
+    defineField({name: 'sidebarWord', title: 'Side-panel title', type: 'string'}),
+    defineField({name: 'position', type: 'string', options: {list: ['fixed', 'static']}, hidden: true}),
+    defineField({name: 'menuHoverStyle', type: 'string', hidden: true}),
+    defineField({name: 'submenuBorderColor', title: 'Sub-menu border colour', type: 'string'}),
+    sections,
+    wpId,
+  ],
+  preview: {prepare: () => ({title: 'Header'})},
+})
+
+export const footer = defineType({
+  name: 'footer',
+  title: 'Footer',
+  type: 'document',
+  fields: [sections, wpId],
+  preview: {prepare: () => ({title: 'Footer'})},
+})
