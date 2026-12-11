@@ -54,9 +54,23 @@ export function BannerSlider({node, paths}: {node: Node; paths: Record<string, s
   // theme JS sizes the banner to the viewport below the header
   const area = useRef<HTMLDivElement>(null)
   useEffect(() => {
+    // scripts.js: `.banner` = viewport - header space - 70px (external indent leaves room for the slide counter);
+    // slide cells, calendar/about panels and the right-hand buttons take the banner's height
     const fit = () => {
-      const space = document.querySelector<HTMLElement>('.header-space')?.offsetHeight ?? 0
-      if (area.current) area.current.style.height = `${window.innerHeight - space}px`
+      const wrap = area.current
+      const banner = wrap?.querySelector<HTMLElement>('.banner')
+      if (!wrap || !banner) return
+      const space = document.querySelector<HTMLElement>('.header-space:not(.hide)')?.offsetHeight ?? 0
+      const coef = wrap.classList.contains('external-indent') && !wrap.classList.contains('with-carousel-nav') ? 70 : 0
+      const h = window.innerHeight - space - coef
+      const set = (sel: string, v: number, root: ParentNode = wrap) => root.querySelectorAll<HTMLElement>(sel).forEach((e) => (e.style.height = `${v}px`))
+      banner.style.height = `${h}px`
+      set('.cell', h, banner)
+      set('.banner-categories .item', h)
+      set('.banner-about .cell', h - 20)
+      set('.banner-about .image', h)
+      set('.banner-about .text', h)
+      set('.banner-right-buttons .cell', h)
     }
     fit()
     window.addEventListener('resize', fit)
@@ -191,11 +205,10 @@ export function BannerSlider({node, paths}: {node: Node; paths: Record<string, s
               <div className="owl-prev basic-ui-icon-left-arrow" onClick={() => setI((i - 1 + slides.length) % slides.length)}></div>
               <div className="owl-next basic-ui-icon-right-arrow" onClick={() => setI((i + 1) % slides.length)}></div>
             </div>
-            <div className="owl-dots">
+            {/* swiper pagination markup as on live; the theme CSS numbers the dots */}
+            <div className="owl-dots swiper-pagination-clickable swiper-pagination-bullets swiper-pagination-horizontal">
               {slides.map((s, k) => (
-                <div key={s._key} className={`owl-dot${k === i ? ' active' : ''}`} onClick={() => setI(k)}>
-                  <span>{String(k + 1).padStart(2, '0')}</span>
-                </div>
+                <span key={s._key} className={`owl-dot${k === i ? ' active' : ''}`} tabIndex={0} aria-current={k === i ? 'true' : undefined} onClick={() => setI(k)}></span>
               ))}
             </div>
           </>
@@ -470,7 +483,13 @@ export function SiteBehaviors({popupSelectors}: {popupSelectors: Record<string, 
     document.querySelectorAll<HTMLImageElement>('.portfolio-items img').forEach((img) => {
       if (!img.complete) img.addEventListener('load', layoutPortfolios, {once: true})
     })
+    // scripts.js "Fixed header": `fixed` once the page is scrolled (theme CSS then paints the header white)
+    const fixHeader = () =>
+      document.querySelectorAll('.site-header:not(.without-fixed)').forEach((h) => h.classList.toggle('fixed', window.scrollY > 0))
+    fixHeader()
+    window.addEventListener('scroll', fixHeader, {passive: true})
     const onResize = () => {
+      fixHeader()
       fitMain()
       layoutPortfolios()
     }
@@ -482,12 +501,19 @@ export function SiteBehaviors({popupSelectors}: {popupSelectors: Record<string, 
       p.classList.remove('jet-popup--hide-state')
       p.classList.add('jet-popup--show-state')
       p.setAttribute('aria-hidden', 'false')
+      // jet-popup JS fades the overlay and container in (they are opacity:0 in the plugin CSS)
+      p.querySelectorAll<HTMLElement>('.jet-popup__overlay, .jet-popup__container').forEach((el) => {
+        el.style.transition = 'opacity .4s ease'
+        void el.offsetWidth // commit opacity:0 first so the fade runs (no rAF: paused in background tabs)
+        el.style.opacity = '1'
+      })
       if (p.dataset.preventScrolling === 'true') document.body.classList.add('jet-popup-prevent-scroll')
     }
     const closePopups = () => {
       document.querySelectorAll('.jet-popup--show-state').forEach((p) => {
         p.classList.remove('jet-popup--show-state')
         p.classList.add('jet-popup--hide-state')
+        p.querySelectorAll<HTMLElement>('.jet-popup__overlay, .jet-popup__container').forEach((el) => (el.style.opacity = ''))
         p.setAttribute('aria-hidden', 'true')
       })
       document.body.classList.remove('jet-popup-prevent-scroll')
@@ -557,6 +583,7 @@ export function SiteBehaviors({popupSelectors}: {popupSelectors: Record<string, 
       document.removeEventListener('click', onClick)
       document.removeEventListener('keydown', onKey)
       window.removeEventListener('resize', onResize)
+      window.removeEventListener('scroll', fixHeader)
     }
   }, [popupSelectors])
 
