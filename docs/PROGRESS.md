@@ -26,8 +26,8 @@ files · WP attachments: 1,371 · Pages migrated: 0 · Assets mapped: 0
 
 ## Blockers / decisions needed
 - B1 Theme files (Novo + novo-child) not provided — needed for exact CSS/JS behaviour reference (live computed styles can substitute partly).
-- B2 Decide fate of demo/unused pages: /agency/ /blog-horizontal/ /horizontal/ /services/ /recording-studio/ /contacts-2/ /shop/ /cart/ /checkout/ /my-account/ (proposal: exclude + 301 to relevant section after crawl confirms they are demo content).
-- B3 Accounts: Sanity connected (u4oawmgi). GitHub `mspkteam/DougSilton` (public by owner decision 2026-12-11), main pushed. Vercel live at https://doug-silton-re.vercel.app/ (root dir `web`). Neon connected (PostgreSQL 18, empty); single database so far — dev/preview/prod branches not yet separated. Email provider pending.
+- B2 RESOLVED 2026-12-11: owner confirmed exclude demo pages (301 to relevant section): /agency/ /blog-horizontal/ /horizontal/ /services/ /recording-studio/ /contacts-2/ /shop/ /cart/ /checkout/ /my-account/ (proposal: exclude + 301 to relevant section after crawl confirms they are demo content).
+- B3 Accounts: Sanity connected (u4oawmgi). GitHub `mspkteam/DougSilton` (public by owner decision 2026-12-11), main pushed. Vercel live at https://doug-silton-re.vercel.app/ (root dir `web`). Neon connected (PostgreSQL 18, empty); single database so far — dev/preview/prod branches not yet separated. Email provider deferred by owner (contact form stores to Neon; email later).
 - B4 Owner should audit live WordPress (hidden casino links + wp-file-manager) — see WEBSITE_AUDIT S1–S3.
 
 ## Known issues
