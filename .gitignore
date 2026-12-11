@@ -1,0 +1,18 @@
+# Source material (sensitive / large)
+*.sql
+*.xml
+*.zip
+source/
+data/cache/
+logs/
+# Env & secrets
+.env*
+!.env.example
+# Build
+node_modules/
+.next/
+out/
+dist/
+.vercel/
+test-results/
+playwright-report/

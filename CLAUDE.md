@@ -1,0 +1,65 @@
+# DougSilton.com Migration — Project Memory
+
+## Mission
+Migrate DougSilton.com (WordPress) to Next.js + Sanity CMS + Neon PostgreSQL, hosted on Vercel via GitHub,
+with exact visual fidelity, complete content/asset integrity, functional equivalence, and production-grade security.
+
+## Stack (approved)
+- Frontend: Next.js (App Router, TypeScript)
+- CMS: Sanity (Studio, visual editing, draft preview)
+- App data: Neon PostgreSQL + Drizzle ORM
+- Hosting/CI: GitHub + GitHub Actions + Vercel
+
+## Source material (read-only, never commit)
+- `10_204_128_158.sql` — WordPress DB export (~54 MB). Query via scripts, never print.
+- `dougsilton.WordPress.2026-12-11.xml` — WXR export (~7 MB). Parse via scripts.
+- `uploads.zip` — wp-content/uploads (~1.67 GB). Extract to `source/uploads/` via script.
+- `pt-addons.zip` — theme addons plugin (gallery/layout behaviour reference).
+
+## Data ownership
+- Sanity: all editorial content, pages, galleries, images, SEO, navigation, site settings.
+- Neon: application data only (form submissions, logs, non-editorial records).
+- Manifests (`data/manifests/*.json`): migration state; single source of truth per type.
+
+## Mandatory rules
+- Never commit source dumps, uploads, `.env*`, or secrets. Never echo credentials in output.
+- Treat SQL dump as sensitive (contains user records / password hashes).
+- Script-first: anything repetitive (hashing, matching, crawling, diffing, uploads) is a script in `scripts/`.
+- Never load whole manifests, SQL, raw HTML or image sets into context — query subsets with scripts.
+- Visual AI inspection only for ambiguous asset mappings or unresolved visual diffs.
+- Build shared components first; fix centrally, never per-page patches.
+- No paid extra usage / API billing switch without explicit approval.
+
+## Efficiency protocol (Claude Pro)
+- Default model Sonnet, medium effort; Opus only for hard architecture/debugging.
+- Targeted reads: search → read line ranges → expand only if needed.
+- Verbose output → `logs/*.log`; report only status, key errors, affected files, next action.
+- Subagents only for isolated, narrow, non-overlapping work.
+- Batch work: objective → read → change → targeted test → fix → update PROGRESS.md → git checkpoint.
+- Debugging: read the real error, root-cause, focused fix; reassess after 2–3 failed attempts.
+
+## Coding conventions
+- TypeScript strict; ESLint + Prettier. Scripts in `scripts/` (Node/TS or Python), idempotent, resumable.
+- Scripts read/write manifests; record checksums so completed work is skipped on rerun.
+
+## Skills (load on demand)
+website-audit · asset-migration · frontend-replication · sanity-cms · neon-database ·
+quality-assurance · infrastructure · debugging  → `.claude/skills/<name>/SKILL.md`
+
+## Docs (read only the relevant section)
+`docs/PROJECT_CONTEXT.md` (full requirements) · `ARCHITECTURE.md` · `WEBSITE_AUDIT.md` · `DESIGN_SYSTEM.md` ·
+`MIGRATION_PLAN.md` · `PROGRESS.md` · `DECISIONS.md` · `TESTING_REPORT.md` · `ADMIN_GUIDE.md` · `DEPLOYMENT_GUIDE.md`
+
+## Validation commands
+(fill in once the app is scaffolded: lint, typecheck, unit, e2e, visual regression, build)
+
+## Session recovery
+Read in order: this file → `docs/PROGRESS.md` → relevant `docs/ARCHITECTURE.md` section → relevant skill → only
+the source files for the next task. Never redo the website audit on recovery.
+
+## Compact Instructions
+Preserve: current task, mandatory constraints, verified decisions, key file paths, pending work, unresolved
+blockers, relevant test failures, latest git checkpoint, next action. Never drop unresolved security or
+data-integrity concerns.
+Discard: repeated explanations, obsolete plans, resolved error logs, command output, file contents already
+on disk, raw HTML, asset inventory output.
