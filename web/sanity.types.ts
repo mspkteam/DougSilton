@@ -238,6 +238,14 @@ export type Banner = {
     text?: string;
     link?: Link;
     linkLabel?: string;
+    headingLevel?: string;
+    verticalAlign?: string;
+    textAlign?: string;
+    linkStyle?: string;
+    textColor?: string;
+    subTextColor?: string;
+    buttonColor?: string;
+    buttonHoverColor?: string;
     _type: "bannerSlide";
     _key: string;
   }>;
@@ -556,6 +564,16 @@ export type Header = {
   navigation?: NavigationReference;
   sidebarToggle?: boolean;
   sidebarWord?: string;
+  sidebarLogo?: AltImage;
+  sidebarMenuTitle?: string;
+  sidebarSocialTitle?: string;
+  sidebarSocials?: Array<{
+    label?: string;
+    icon?: string;
+    url?: string;
+    _type: "social";
+    _key: string;
+  }>;
   position?: "fixed" | "static";
   menuHoverStyle?: string;
   submenuBorderColor?: string;
@@ -752,6 +770,7 @@ export type Page = {
   title?: string;
   slug?: Slug;
   parent?: PageReference;
+  template?: "landing" | "default";
   sections?: Array<
     {
       _key: string;

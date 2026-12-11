@@ -42,6 +42,9 @@ export const popup = defineType({
     defineField({name: 'title', type: 'string', validation: (r) => r.required()}),
     defineField({name: 'sections', type: 'array', of: [defineArrayMember({type: 'layoutBox'})]}),
     defineField({name: 'width', type: 'string'}),
+    defineField({name: 'triggerSelector', title: 'Open when clicking', type: 'string', description: 'CSS selector of the elements that open this popup, e.g. .flow-arts-popup'}),
+    defineField({name: 'preventScrolling', type: 'boolean', initialValue: true}),
+    defineField({name: 'closeOnOverlayClick', type: 'boolean', initialValue: true}),
     wpIdField,
   ],
 })

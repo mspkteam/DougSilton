@@ -27,6 +27,7 @@ export const page = defineType({
       group: 'content',
       description: 'Optional. Nests this page under another, e.g. Dance → Memory Lane.',
     }),
+    defineField({name: 'template', type: 'string', group: 'content', initialValue: 'landing', options: {list: [{title: 'Full width (landing)', value: 'landing'}, {title: 'Default', value: 'default'}]}, description: 'Theme page template.'}),
     sectionsField,
     seoField,
     wpIdField,

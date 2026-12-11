@@ -195,6 +195,8 @@ export const iconBoxGrid = block('iconBoxGrid', 'Icon boxes (grid)', [
 export const banner = block('banner', 'Hero banner', [
   defineField({name: 'slides', type: 'array', of: [defineArrayMember({type: 'object', name: 'bannerSlide', fields: [
     {name: 'image', type: 'altImage'}, {name: 'heading', type: 'string'}, {name: 'subheading', type: 'string'}, {name: 'text', type: 'text', rows: 3}, {name: 'link', type: 'link'}, {name: 'linkLabel', type: 'string'},
+    {name: 'headingLevel', type: 'string'}, {name: 'verticalAlign', type: 'string'}, {name: 'textAlign', type: 'string'}, {name: 'linkStyle', type: 'string'},
+    {name: 'textColor', type: 'string'}, {name: 'subTextColor', type: 'string'}, {name: 'buttonColor', type: 'string'}, {name: 'buttonHoverColor', type: 'string'},
   ], preview: {select: {title: 'heading', media: 'image'}}})]}),
   defineField({name: 'about', type: 'object', fields: [
     {name: 'label', type: 'string'}, {name: 'image', type: 'altImage'}, {name: 'subheading', type: 'string'},

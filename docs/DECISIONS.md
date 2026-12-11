@@ -27,3 +27,8 @@
 | 2026-12-11 | Header modelled as structured fields (logo text, menu, side-panel toggle) mirroring Novo header builder 1747 | Builder has no Elementor tree |
 | 2026-12-11 | Link object: with a page reference, `url` holds only the suffix (`?query` / `#anchor`) | Preserves booking-form prefill query (`?service_type=…`) |
 | 2026-12-11 | Theme social links (`#` placeholders) not migrated | Placeholder content |
+| 2026-12-11 | Frontend renders Elementor-compatible DOM and reuses the live site's original CSS (bundled), with per-element CSS generated from Sanity fields | Exact visual fidelity with least custom CSS; no redesign |
+| 2026-12-11 | Roboto font URLs on live point to a dead staging host; bundle loads them from dougsilton.com | Live shows fallback fonts (flag for owner: we now load intended font) |
+| 2026-12-11 | Elements in `_elementor_data` that live does not output are migrated but hidden on all devices | Match live; keep content editable |
+| 2026-12-11 | Unknown URLs → 404 via `src/proxy.ts` route check (fails open if Sanity unreachable) | Correct status codes for SEO (K1) |
+| 2026-12-11 | Booking form stores to Neon only; email notification deferred until owner chooses a provider | Paid service / credentials need approval |

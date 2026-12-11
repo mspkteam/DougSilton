@@ -3,7 +3,7 @@
 ## Current phase
 1 — Website audit (Phase 0 complete)
 
-**Current task:** P5: Frontend — SectionRenderer + block components rendering the imported Sanity content.
+**Current task:** P5: Frontend — built and verified locally; pending re-import (offline), push + Vercel preview, visual QA per page.
 
 ## Completed
 - P0-01 Verified: lean scaffold (CLAUDE.md, 8 skills, docs, manifests, .gitignore, git). Commit 213f5d0.
@@ -37,9 +37,8 @@ files · WP attachments: 1,371 · Pages migrated: 28 (+23 portfolio) · Real pag
 - B4 Owner should audit live WordPress (hidden casino links + wp-file-manager) — see WEBSITE_AUDIT S1–S3.
 
 ## Known issues
-- K1 `/[slug]/` returns HTTP 200 (not 404) for unknown slugs: `notFound()` runs inside a Suspense boundary after
-  the PPR shell is streamed. Fix when building real routing (generateStaticParams over Sanity slugs / resolve
-  route before streaming). Must be fixed before launch (SEO: correct status codes).
+- K1 FIXED (P5-01): `src/proxy.ts` checks the path against the Sanity route list (shared `buildRoutes`) and rewrites
+  unknown paths to a real 404. Verified locally: 76/76 pages 200; unknown paths, `/wp-login.php`, unknown portfolio 404.
 
 ## Next action
 Phase 3 architecture: map the 28 Elementor/Novo widget types to Sanity section schemas + React components
@@ -56,4 +55,7 @@ Optional from owner: theme zip (novo + novo-child) for exact original CSS/JS.
 
 | P4-03 | Imported into Sanity `production` (owner approved 2026-12-11): 98 docs, 549 images + 13 files (= 562 unique contents of 630 paths, deduped by hash). `sanity documents validate`: 98 valid, 0 errors, 0 warnings, all references exist | done |
 
-**Next action:** Phase 5 frontend — `SectionRenderer` (layoutBox → flex + per-breakpoint CSS) and block components per `docs/ARCHITECTURE.md`; real routing from Sanity slugs (fixes K1); header/footer/menus; then visual comparison against the live site.
+| P5-01 | Frontend: catch-all route `[[...path]]` from Sanity slugs (WP permalinks), Elementor-compatible DOM + per-element CSS generated from Sanity (`src/render/*`), original theme CSS bundled (`scripts/frontend/build_legacy_css.py` → `public/legacy/site.css`), header/mobile nav/side panel/preloader/footer/popups, banner slider, album player, lightbox, booking form → server action → Neon `enquiries` (honeypot, rate limit, dedupe; no email yet). lint + build pass; 76 routes 200 locally; home/about/dance visually match live at 1440px | verified locally |
+| P5-02 | 32 of 1,626 page elements are not output by live (14 Jet mega-menus, 6 portfolio grids, 2 containers, 10 empty text blocks) → flagged hidden on all devices by the converter (`hide_not_rendered_on_live`), kept editable in CMS. NDJSON updated; **re-import pending (network down at the time)** | pending import |
+
+**Next action:** when online: `cd studio && npx sanity dataset import ../data/cache/sanity/import.ndjson --dataset production --replace` + `npx sanity documents validate`; push to GitHub → Vercel preview (owner OK); per-page visual QA incl. mobile; booking-form email (provider = owner decision); injected portfolio-page Jet menu (WPCode snippet) not reproduced yet.

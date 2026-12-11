@@ -172,7 +172,8 @@ def box(s, container=False):
     p = "" if container else "_"
     r = {
         "padding": resp(s, f"{p}padding", dim), "margin": resp(s, f"{p}margin", dim),
-        "width": resp(s, "width", slider) if container else None,
+        # containers: --width; widgets: Elementor width mode (inherit/auto/initial) or custom width
+        "width": resp(s, "width", slider) if container else (resp(s, "_element_custom_width", slider) or resp(s, "_element_width")),
         "alignSelf": resp(s, "_flex_align_self"),
         "hideOnDesktop": bool(s.get("hide_desktop")) or None, "hideOnTablet": bool(s.get("hide_tablet")) or None,
         "hideOnMobile": bool(s.get("hide_mobile")) or None,
@@ -498,7 +499,10 @@ def w_banner(s, n):
     for i, it in enumerate(s.get("banner_items_list") or []):
         slides.append({"_type": "bannerSlide", "_key": it.get("_id") or key(n["id"], i), "image": image(it.get("image")),
                        "heading": it.get("heading"), "subheading": it.get("sub_heading"), "text": it.get("text"),
-                       "link": link(it.get("link")), "linkLabel": it.get("link_text") if it.get("link_button") == "on" else None})
+                       "link": link(it.get("link")), "linkLabel": it.get("link_text") if it.get("link_button") == "on" else None,
+                       "headingLevel": it.get("heading_size"), "verticalAlign": it.get("text_vertical_align"), "textAlign": it.get("text_align"),
+                       "linkStyle": it.get("link_style"), "textColor": glob(it, "text_color_hex"), "subTextColor": glob(it, "sub_text_color_hex"),
+                       "buttonColor": glob(it, "button_text_color"), "buttonHoverColor": glob(it, "button_text_color_hover")})
     about = {"label": s.get("about_label"), "image": image(s.get("about_image")), "subheading": s.get("about_sub_heading"),
              "heading": s.get("about_heading"), "text": s.get("about_text"), "linkLabel": s.get("about_read_more_link_title"),
              "link": link(s.get("about_read_more_link"))} if s.get("about_block") != "off" else None
@@ -591,6 +595,17 @@ def border(s):
     return f"{w.get('top') or 0}{w.get('unit') or 'px'} {s['border_border']} {glob(s, 'border_color') or 'currentColor'}"
 
 
+def flex_gap(v):
+    """Elementor gaps {row, column, unit} -> 'row column' (as Elementor's --gap)."""
+    if not isinstance(v, dict):
+        return None
+    u = v.get("unit") or "px"
+    r, c = str(v.get("row", v.get("size", ""))), str(v.get("column", v.get("size", "")))
+    if r == "" and c == "":
+        return None
+    return f"{r or 0}{u} {c or r or 0}{u}"
+
+
 def container(n):
     s = n.get("settings") or {}
     bg = None
@@ -608,7 +623,7 @@ def container(n):
     return {"_type": "layoutBox", "_key": n["id"], "label": s.get("_title"), "children": children,
             "link": link(s.get("link")) if isinstance(s.get("link"), dict) else None,
             "direction": resp(s, "flex_direction"), "justify": resp(s, "flex_justify_content"), "alignItems": resp(s, "flex_align_items"),
-            "gap": resp(s, "flex_gap", lambda v: (f"{v.get('row', v.get('size'))}{v.get('unit', 'px')}" if isinstance(v, dict) and str(v.get("size", v.get("row", ""))) != "" else None)),
+            "gap": resp(s, "flex_gap", flex_gap),
             "wrap": resp(s, "flex_wrap"), "contentWidth": s.get("content_width") or "boxed", "boxedWidth": slider(s.get("boxed_width")),
             "minHeight": resp(s, "min_height", slider), "overflow": s.get("overflow"), "background": bg,
             "border": border(s), "shadow": shadow(s), "box": box(s, container=True)}
@@ -640,6 +655,68 @@ def seo_for(url, pages):
                   "noIndex": True if p and "noindex" in (p.get("robots") or "") else None}) or None
 
 
+_POPUP_SETTINGS = None
+
+
+def popup_settings():
+    """JetPopup display settings as rendered live (data-settings on each popup), keyed by popup id."""
+    global _POPUP_SETTINGS
+    if _POPUP_SETTINGS is None:
+        _POPUP_SETTINGS = {}
+        for f in sorted((ROOT / "data/cache/html").glob("*.html")):
+            h = f.read_text(encoding="utf-8", errors="replace")
+            for m in re.finditer(r'id="jet-popup-(\d+)"[^>]*data-settings="([^"]+)"', h):
+                _POPUP_SETTINGS.setdefault(m.group(1), json.loads(html.unescape(m.group(2))))
+    return _POPUP_SETTINGS
+
+
+def side_panel():
+    """Side panel widgets (sidebar `sidebar`): taken from the live render, since the widget_block option also holds
+    spam blocks (WEBSITE_AUDIT S1) - only the 5 widgets actually shown are migrated."""
+    from bs4 import BeautifulSoup
+    s = BeautifulSoup((ROOT / "data/cache/html/about.html").read_text(encoding="utf-8", errors="replace"), "lxml")
+    sb = s.select_one(".side-bar-area")
+    logo = sb.select_one("#block-8 img")
+    heads = [h.get_text(strip=True) for h in sb.select(".widget h4")]
+    menu_items = [a.get("href") for a in sb.select(".widget_nav_menu a")]
+    socials = [{"_type": "social", "_key": key("side", i), "label": a.get_text(strip=True), "url": a.get("href"),
+                "icon": next((c.replace("wp-social-link-", "") for c in a.find_parent("li").get("class", []) if c.startswith("wp-social-link-")), None)}
+               for i, a in enumerate(sb.select("#block-9 a"))]
+    nav16 = [f"{SITE}{p}" for p in ("/about/",)]  # sanity check: menu widget is Menu 1 (same items as header)
+    if not menu_items or menu_items[0] != nav16[0]:
+        warn("side panel menu differs from Menu 1")
+    return {"sidebarLogo": image(logo.get("src")) if logo else None, "sidebarMenuTitle": heads[0] if heads else None,
+            "sidebarSocialTitle": heads[1] if len(heads) > 1 else None, "sidebarSocials": socials}
+
+
+def hide_not_rendered_on_live(docs):
+    """Elements present in _elementor_data but not output by the live site (e.g. Jet mega-menu widgets, empty
+    portfolio queries) are kept in the CMS but flagged hidden on all devices, so the render matches live and
+    editors can re-enable them. Only pages with a cached live HTML snapshot are checked."""
+    html = {f.stem: f.read_text(encoding="utf-8", errors="replace") for f in (ROOT / "data/cache/html").glob("*.html")}
+    hidden = []
+    for d in docs:
+        if d["_type"] != "page":
+            continue
+        slug = (d.get("slug") or {}).get("current")
+        key = "home" if d["_id"] == "wp-page-1808" else next((k for k in html if k == slug or k.endswith("__" + str(slug))), None)
+        if not key:
+            continue
+        h = html[key]
+
+        def walk(n):
+            for c in n.get("sections") or n.get("children") or []:
+                if f"elementor-element-{c['_key']}" not in h:
+                    b = c.setdefault("box", {"_type": "boxStyle"})
+                    b.update(hideOnDesktop=True, hideOnTablet=True, hideOnMobile=True)
+                    hidden.append(f"{slug}:{c['_type']}:{c['_key']}")
+                else:
+                    walk(c)
+        walk(d)
+    REPORT["hidden_not_on_live"] = hidden
+    REPORT["counts"]["hidden_not_on_live"] = len(hidden)
+
+
 def main(write):
     global CTX
     con = psycopg.connect(URL)
@@ -654,7 +731,8 @@ def main(write):
                    max(case when m.meta_key='pt_gallery' then m.meta_value end),
                    max(case when m.meta_key='pt_portfolio_layout' then m.meta_value end),
                    max(case when m.meta_key='pt_portfolio_columns' then m.meta_value end),
-                   max(case when m.meta_key='external_link' then m.meta_value end)
+                   max(case when m.meta_key='external_link' then m.meta_value end),
+                   max(case when m.meta_key='_wp_page_template' then m.meta_value end)
             from wordpress.posts p left join wordpress.postmeta m on m.post_id=p."ID"
             where p.post_status='publish' and p.post_type in ('page','pt-portfolio','jet-popup','yprm_footer_builder')
             group by p."ID" order by p."ID" """)
@@ -692,7 +770,7 @@ def main(write):
             CTX.paths[f"/pt-portfolio/{r[3]}/"] = f"wp-portfolio-{r[0]}"
     CTX.paths["/"] = f"wp-page-{front}"
 
-    for pid, ptype, title, slug, parent, order, edata, thumb, gal, layout, cols, ext in rows:
+    for pid, ptype, title, slug, parent, order, edata, thumb, gal, layout, cols, ext, tpl in rows:
         tree = convert(json.loads(edata)) if edata else []
         if ptype == "page":
             url = SITE + ("/" if pid == front else page_path(pid))
@@ -700,6 +778,7 @@ def main(write):
                 warn(f"page {pid} {slug} has no Elementor data")
             docs.append(clean({"_id": f"wp-page-{pid}", "_type": "page", "title": html.unescape(title), "slug": {"_type": "slug", "current": slug},
                                "parent": {"_type": "reference", "_ref": f"wp-page-{parent}"} if parent and parent in by_id else None,
+                               "template": "landing" if tpl == "template-landing.php" else "default",
                                "sections": tree, "seo": seo_for(url, pages_live), "wpId": pid}))
             if url not in pages_live:
                 warn(f"page {slug} not found in live scrape ({url})")
@@ -720,7 +799,10 @@ def main(write):
                                "seo": seo_for(f"{SITE}/pt-portfolio/{slug}/", pages_live), "wpId": pid}))
             REPORT["counts"]["portfolio_photos"] += len(photos)
         elif ptype == "jet-popup":
-            docs.append(clean({"_id": f"wp-popup-{pid}", "_type": "popup", "title": html.unescape(title), "sections": tree, "wpId": pid}))
+            ps = popup_settings().get(str(pid), {})
+            docs.append(clean({"_id": f"wp-popup-{pid}", "_type": "popup", "title": html.unescape(title), "sections": tree, "wpId": pid,
+                               "triggerSelector": ps.get("custom-selector") if ps.get("open-trigger") == "custom-selector" else None,
+                               "preventScrolling": ps.get("prevent-scrolling"), "closeOnOverlayClick": ps.get("close-on-overlay-click")}))
         elif ptype == "yprm_footer_builder":
             docs.append(clean({"_id": "footer", "_type": "footer", "sections": tree, "wpId": pid}))
 
@@ -793,7 +875,7 @@ def main(write):
                        "menuHoverStyle": menu_el.get("hover_type"), "submenuBorderColor": menu_el.get("submenu_border_color"),
                        "position": (hb.get("desktop", {}).get("values") or {}).get("position"),
                        "sidebarToggle": any(e["type"] == "sidebar" for e in els.get("desktop_main_bar_left", [])) or None,
-                       "sidebarWord": theme.get("header_sidebar_word")}))
+                       "sidebarWord": theme.get("header_sidebar_word"), **side_panel()}))
     words = [theme.get(f"preloader_dinamic_word_{i}") for i in range(1, 6)]
     docs.append(clean({"_id": "siteSettings", "_type": "siteSettings", "siteName": opt["blogname"], "tagline": opt["blogdescription"],
                        "homepage": {"_type": "reference", "_ref": f"wp-page-{front}"},
@@ -820,7 +902,8 @@ def main(write):
         return v
 
     docs = [clean(prune(d)) for d in docs]
-    dangling = Counter(m for m in re.findall(r'"_ref": "([^"]+)"', json.dumps(docs)) if m not in ids)
+    hide_not_rendered_on_live(docs)
+    dangling =Counter(m for m in re.findall(r'"_ref": "([^"]+)"', json.dumps(docs)) if m not in ids)
     REPORT["dangling_refs"] = dict(dangling)
     REPORT["counts"]["documents"] = len(docs)
     REPORT["counts"].update(Counter("doc:" + d["_type"] for d in docs))

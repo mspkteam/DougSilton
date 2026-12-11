@@ -1,0 +1,133 @@
+/* eslint-disable @next/next/no-img-element */
+import type {Metadata} from 'next'
+import {notFound} from 'next/navigation'
+import {Popups, Preloader, SidePanel, SiteFooter, SiteHeader} from '@/render/chrome'
+import {SiteBehaviors} from '@/render/client'
+import {loadSite} from '@/render/context'
+import {imageInfo, imageSrcSet, imageUrl} from '@/render/media'
+import {Sections} from '@/render/Sections'
+import type {Node, PortfolioLite, SanityImage} from '@/render/types'
+import {getDoc, getRoutes} from '@/sanity/fetch'
+import {BLOCKS} from '@/render/blocks'
+
+type Params = {params: Promise<{path?: string[]}>}
+type PageDoc = {_id: string; _type: string; title: string; template?: string; sections?: Node[]; seo?: {title?: string; description?: string; noIndex?: boolean}; wpId?: number; gallery?: SanityImage[]}
+
+const toPath = (segs?: string[]) => (segs?.length ? `/${segs.map(decodeURIComponent).join('/')}/` : '/')
+
+export async function generateStaticParams() {
+  const r = await getRoutes()
+  return Object.keys(r.byPath).map((p) => ({path: p === '/' ? [] : p.split('/').filter(Boolean)}))
+}
+
+async function resolve(segs?: string[]) {
+  const r = await getRoutes()
+  const hit = r.byPath[toPath(segs)]
+  if (!hit) return null
+  const doc = await getDoc<PageDoc>(hit.id)
+  return doc ? {doc, isHome: hit.id === r.home} : null
+}
+
+export async function generateMetadata({params}: Params): Promise<Metadata> {
+  const {path} = await params
+  const res = await resolve(path)
+  if (!res) return {}
+  const {doc, isHome} = res
+  const site = 'Doug Silton'
+  const title = doc.seo?.title || (isHome ? `${site} – Dance / Adventure / Photography` : `${doc.title} – ${site}`)
+  return {
+    title: {absolute: title},
+    description: doc.seo?.description,
+    alternates: {canonical: toPath(path)},
+    robots: doc.seo?.noIndex ? {index: false} : {'max-image-preview': 'large'},
+    openGraph: {title: doc.title, type: 'website', locale: 'en_US', siteName: site},
+  }
+}
+
+function PortfolioGallery({doc}: {doc: PageDoc}) {
+  return (
+    <div className="post-gallery-masonry row popup-gallery">
+      {(doc.gallery ?? []).map((img) => {
+        const i = imageInfo(img)
+        return (
+          <div key={img._key} className="col-12 col-sm-6 col-md-4 popup-item">
+            <a href={imageUrl(img)} data-lightbox={doc._id}>
+              <img className="attachment-large size-large" src={imageUrl(img, 1024)} srcSet={imageSrcSet(img)} sizes="(max-width: 1024px) 100vw, 1024px" width={i?.width} height={i?.height} alt={img.alt ?? ''} loading="lazy" decoding="async" />
+            </a>
+          </div>
+        )
+      })}
+    </div>
+  )
+}
+
+export default async function Page({params}: Params) {
+  const {path} = await params
+  const res = await resolve(path)
+  if (!res) notFound()
+  const {doc, isHome} = res
+  const {globals, ctx, popupSelectors} = await loadSite()
+  const current = toPath(path)
+  const scope = doc.wpId ?? doc._id
+
+  let content
+  if (doc._type === 'portfolio') {
+    content = (
+      <div className="container">
+        <div id={`post-${scope}`} className={`post-${scope} pt-portfolio type-pt-portfolio status-publish hentry`}>
+          <div className="site-content">
+            <div className="heading-decor">
+              <h1 className="h2">{doc.title}</h1>
+            </div>
+            <PortfolioGallery doc={doc} />
+            {!!doc.sections?.length && <Sections sections={doc.sections} ctx={ctx} scopeId={scope} />}
+          </div>
+        </div>
+      </div>
+    )
+  } else if (doc._type === 'portfolioCategory') {
+    const grid = {_type: 'portfolioGrid', _key: 'archive', categories: [{_ref: doc._id}], layout: 'grid'} as Node
+    content = (
+      <div className="container">
+        <div className="site-content">
+          <div className="heading-decor">
+            <h1 className="h2">{doc.title}</h1>
+          </div>
+          {BLOCKS.portfolioGrid.render(grid, {...ctx, scope: ''})}
+        </div>
+      </div>
+    )
+  } else if (doc.template === 'default') {
+    content = (
+      <div className="container">
+        <article id={`post-${scope}`} className={`post-${scope} page type-page status-publish hentry`}>
+          <div className="site-content">
+            <div className="heading-decor">
+              <h1 className="h2">{doc.title}</h1>
+            </div>
+            <Sections sections={doc.sections} ctx={ctx} scopeId={scope} />
+          </div>
+        </article>
+      </div>
+    )
+  } else {
+    content = <Sections sections={doc.sections} ctx={ctx} scopeId={scope} />
+  }
+
+  return (
+    <>
+      <div id="all" className="site">
+        <Preloader settings={globals.settings} />
+        <SiteHeader header={globals.header} ctx={ctx} current={current} />
+        <SidePanel header={globals.header} ctx={ctx} current={current} />
+        <main className={`main-row${isHome ? ' home-main' : ''}`}>{content}</main>
+        <SiteFooter footer={globals.footer} ctx={ctx} />
+      </div>
+      <Popups popups={globals.popups} ctx={ctx} />
+      <SiteBehaviors popupSelectors={popupSelectors} />
+      {isHome && <script dangerouslySetInnerHTML={{__html: "document.body.classList.add('home')"}} />}
+    </>
+  )
+}
+
+export type {PortfolioLite}
