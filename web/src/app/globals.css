@@ -47,3 +47,93 @@ body.jet-popup-prevent-scroll {
 .popup-item a:hover::before {
   opacity: 1;
 }
+
+/* Photo galleries: masonry (positions set by SiteBehaviors). Same breakpoints as the col-* classes. */
+.post-gallery-masonry > .popup-item {
+  width: 100%;
+}
+@media (min-width: 576px) {
+  .post-gallery-masonry > .popup-item {
+    width: 50%;
+  }
+}
+@media (min-width: 768px) {
+  .post-gallery-masonry > .popup-item {
+    width: 33.3333%;
+  }
+}
+
+/* Flag emoji as images */
+img.flag-emoji {
+  display: inline-block !important;
+  width: 1.25em !important;
+  height: 1.25em !important;
+  margin: 0 0.1em;
+  vertical-align: -0.25em;
+}
+
+/* Audio player: pieces MediaElement's own JS/CSS would size */
+.jet-audio .mejs-controls {
+  display: flex;
+}
+.jet-audio .mejs-time-rail {
+  flex: 1 1 auto;
+}
+.jet-audio .mejs-time-total {
+  display: block;
+  width: 100%;
+  height: 10px;
+  cursor: pointer;
+}
+.jet-audio .mejs-time-current {
+  display: block;
+}
+.jet-audio .mejs-controls button,
+.jet-audio .mejs-horizontal-volume-slider {
+  cursor: pointer;
+}
+.jet-audio .mejs-horizontal-volume-current {
+  height: 100%;
+}
+/* phones control volume with the hardware keys (as the plugin: hideVolumeOnTouchDevices) */
+@media (hover: none) and (pointer: coarse) {
+  .jet-audio .mejs-volume-button,
+  .jet-audio .mejs-horizontal-volume-slider {
+    display: none !important;
+  }
+}
+
+/* PDF viewer (pages drawn on phones/tablets) */
+.pdf-embed__pages canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin-bottom: 8px;
+  box-shadow: 0 0 4px rgba(0, 0, 0, 0.25);
+}
+.pdf-embed__note {
+  padding: 40px 0;
+  text-align: center;
+}
+.pdf-embed__open {
+  display: block;
+  padding: 14px;
+  text-align: center;
+  font-weight: 600;
+  text-decoration: underline;
+}
+@media (max-width: 767px) {
+  .jet-popup.jet-popup--front-mode .jet-popup__container-inner:has(.pdf-embed) {
+    padding: 40px 8px 8px !important;
+  }
+}
+
+/* Album track list: the theme fixes its height for a scrollbar script; show every track instead */
+.album-playlist .jp-playlist {
+  height: auto !important;
+  min-height: 0 !important;
+}
+.album-playlist .jp-playlist ul {
+  padding: 0 !important;
+  list-style: none;
+}

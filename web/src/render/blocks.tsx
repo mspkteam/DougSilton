@@ -5,7 +5,7 @@ import {linkProps, MaybeLink} from './link'
 import {fileUrl, imageInfo, imageSrcSet, imageUrl} from './media'
 import {RichText} from './RichText'
 import type {LinkValue, Node, RenderCtx, Resp, SanityFile, SanityImage, Typo} from './types'
-import {AlbumPlayer, BannerSlider, BookingForm, LazyVideo} from './client'
+import {AlbumPlayer, BannerSlider, BookingForm, JetAudio, LazyVideo, PdfEmbed} from './client'
 
 type BlockDef = {
   widget: (n: Node) => string
@@ -421,19 +421,28 @@ export const BLOCKS: Record<string, BlockDef> = {
     widget: () => 'jet-audio',
     css(css, sel, n) {
       const c = f<Record<string, string>>(n, 'colors') ?? {}
-      css.add('desktop', `${sel} .jet-audio-native`, {
-        '--audio-button': c.button, '--audio-button-bg': c.buttonBackground, '--audio-time': c.time, '--audio-rail': c.rail,
-        '--audio-progress': c.progress, '--audio-volume': c.volume,
-      })
+      const size = f<string>(n, 'buttonSize')
+      const rule = (x: string, props: Record<string, string | undefined>) => css.add('desktop', `${sel} .jet-audio ${x}`, props)
+      rule('.mejs-playpause-button > button', {'background-color': c.buttonBackground})
+      rule('.mejs-playpause-button > button:before', {'background-color': c.button, width: size, height: size})
+      rule('.mejs-volume-button > button', {'background-color': c.button})
+      rule('.mejs-volume-button > button:before', {width: size, height: size})
+      rule('.mejs-time', {color: c.time})
+      rule('.mejs-time-total', {'background-color': c.rail})
+      // the original leaves the played part white on a white rail; use the button colour so progress is visible
+      rule('.mejs-time-current', {'background-color': c.progress ?? (c.rail ? c.button : undefined)})
+      rule('.mejs-horizontal-volume-current', {'background-color': c.volume})
+      rule('.mejs-horizontal-volume-total', {'background-color': c.button})
       if (c.background) css.add('desktop', `${sel} > .elementor-widget-container`, {'background-color': c.background})
     },
-    render: (n) => (
-      <div className="elementor-jet-audio jet-elements">
-        <div className="jet-audio jet-audio-native">
-          <audio className="jet-audio-player" controls preload="none" loop={!!f(n, 'loop')} src={fileUrl(f<SanityFile>(n, 'file')) || f<string>(n, 'url')} style={{width: '100%'}} />
+    render: (n) => {
+      const src = fileUrl(f<SanityFile>(n, 'file')) || f<string>(n, 'url')
+      return src ? (
+        <div className="elementor-jet-audio jet-elements">
+          <JetAudio src={src} loop={!!f(n, 'loop')} />
         </div>
-      </div>
-    ),
+      ) : null
+    },
   },
 
   iconBox: {
@@ -608,6 +617,9 @@ export const BLOCKS: Record<string, BlockDef> = {
 
   pdfEmbed: {
     widget: () => 'html',
-    render: (n) => <iframe src={fileUrl(f<SanityFile>(n, 'file'))} width={f<string>(n, 'width') ?? '100%'} height={f<string>(n, 'height') ?? '900px'} title="PDF document" />,
+    render: (n) => {
+      const src = fileUrl(f<SanityFile>(n, 'file'))
+      return src ? <PdfEmbed src={src} width={f<string>(n, 'width') ?? '100%'} height={f<string>(n, 'height') ?? '900px'} /> : null
+    },
   },
 }

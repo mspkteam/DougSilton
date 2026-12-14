@@ -221,6 +221,161 @@ export function BannerSlider({node, paths}: {node: Node; paths: Record<string, s
 /* ---------------------------------------------------------------- Novo music album (jPlayer replacement) */
 const fmt = (s: number) => (Number.isFinite(s) ? `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}` : '')
 
+/**
+ * PDF viewer. Desktop: the browser's own viewer in an iframe (as on live). Phones/tablets cannot scroll or scale a PDF
+ * inside an iframe (iOS shows page 1 only, Android nothing), so there the pages are drawn with pdf.js at full width.
+ * Loads only when its popup opens or it scrolls into view.
+ */
+export function PdfEmbed({src, width, height}: {src: string; width: string; height: string}) {
+  const box = useRef<HTMLDivElement>(null)
+  const pages = useRef<HTMLDivElement>(null)
+  const [mode, setMode] = useState<'idle' | 'native' | 'loading' | 'ready' | 'failed'>('idle')
+  useEffect(() => {
+    const el = box.current
+    if (!el) return
+    let stop = false
+    const draw = async () => {
+      const pdfjs = await import('pdfjs-dist/legacy/build/pdf.mjs')
+      pdfjs.GlobalWorkerOptions.workerPort ??= new Worker(new URL('pdfjs-dist/legacy/build/pdf.worker.min.mjs', import.meta.url), {type: 'module'})
+      // Sanity's CDN blocks cross-origin fetches: next.config rewrites /api/pdf/* to it
+      const doc = await pdfjs.getDocument({url: `/api/pdf/${src.split('/').pop()}`}).promise
+      for (let n = 1; n <= doc.numPages && !stop; n++) {
+        const page = await doc.getPage(n)
+        const base = page.getViewport({scale: 1})
+        const cssW = pages.current?.clientWidth || 320
+        const viewport = page.getViewport({scale: (cssW * Math.min(3, Math.max(2, window.devicePixelRatio || 1))) / base.width})
+        const canvas = document.createElement('canvas')
+        canvas.width = Math.floor(viewport.width)
+        canvas.height = Math.floor(viewport.height)
+        canvas.setAttribute('role', 'img')
+        canvas.setAttribute('aria-label', `Page ${n} of ${doc.numPages}`)
+        await page.render({canvas, viewport}).promise
+        if (stop) return
+        pages.current?.append(canvas)
+        setMode('ready')
+      }
+    }
+    const start = () => {
+      const small = window.matchMedia('(max-width: 767px), (hover: none) and (pointer: coarse)').matches
+      if (!small && navigator.pdfViewerEnabled !== false) return setMode('native')
+      setMode('loading')
+      draw().catch(() => !stop && setMode('failed'))
+    }
+    const popup = el.closest('.jet-popup')
+    let io: IntersectionObserver | undefined
+    if (popup) popup.addEventListener('popup-open', start, {once: true})
+    else {
+      io = new IntersectionObserver((en) => {
+        if (!en.some((x) => x.isIntersecting)) return
+        io?.disconnect()
+        start()
+      }, {rootMargin: '300px'})
+      io.observe(el)
+    }
+    return () => {
+      stop = true
+      io?.disconnect()
+      popup?.removeEventListener('popup-open', start)
+    }
+  }, [src])
+  return (
+    <div ref={box} className={`pdf-embed pdf-embed--${mode}`} style={mode === 'idle' || mode === 'native' ? {minHeight: height} : undefined}>
+      {mode === 'native' && <iframe src={src} width={width} height={height} title="PDF document" />}
+      {mode === 'loading' && <p className="pdf-embed__note" role="status">Loading…</p>}
+      {mode === 'failed' && <p className="pdf-embed__note">This document could not be shown here.</p>}
+      <div ref={pages} className="pdf-embed__pages"></div>
+      {mode !== 'idle' && mode !== 'native' && (
+        <a className="pdf-embed__open" href={src} target="_blank" rel="noopener">Open PDF</a>
+      )}
+    </div>
+  )
+}
+
+/**
+ * jet-audio widget. The plugin hides the native <audio> and its JS (MediaElement.js) draws these controls;
+ * same markup here so the original CSS styles them.
+ */
+export function JetAudio({src, loop}: {src: string; loop: boolean}) {
+  const audio = useRef<HTMLAudioElement>(null)
+  const [playing, setPlaying] = useState(false)
+  const [time, setTime] = useState(0)
+  const [dur, setDur] = useState(0)
+  const [vol, setVol] = useState(0.8)
+  const [muted, setMuted] = useState(false)
+  const [failed, setFailed] = useState(false)
+  useEffect(() => {
+    const a = audio.current
+    if (!a) return
+    a.volume = vol
+    a.muted = muted
+    if (a.readyState > 0) setDur(a.duration) // metadata may arrive before hydration
+  }, [vol, muted])
+  const toggle = () => {
+    const a = audio.current
+    if (!a) return
+    if (!a.paused) return a.pause()
+    a.play().then(() => setFailed(false), (e: Error) => e.name !== 'AbortError' && setFailed(true))
+  }
+  const seek = (t: number) => {
+    if (audio.current && dur) audio.current.currentTime = Math.min(dur, Math.max(0, t))
+  }
+  const at = (e: React.MouseEvent<HTMLElement>) => {
+    const r = e.currentTarget.getBoundingClientRect()
+    return Math.min(1, Math.max(0, (e.clientX - r.left) / r.width))
+  }
+  return (
+    <div className="jet-audio">
+      <audio ref={audio} className="jet-audio-player" preload="metadata" loop={loop} src={src}
+        onPlay={() => setPlaying(true)} onPause={() => setPlaying(false)} onTimeUpdate={(e) => setTime(e.currentTarget.currentTime)}
+        onLoadedMetadata={(e) => setDur(e.currentTarget.duration)} onError={() => setFailed(true)} />
+      <div className="mejs-container mejs-audio" role="application" aria-label="Audio player">
+        <div className="mejs-controls">
+          <div className={`mejs-button mejs-playpause-button ${playing ? 'mejs-pause' : 'mejs-play'}`}>
+            <button type="button" aria-label={playing ? 'Pause' : 'Play'} onClick={toggle}></button>
+          </div>
+          <div className="mejs-time mejs-currenttime-container" role="timer">
+            <span className="mejs-currenttime">{fmt(time)}</span>
+          </div>
+          <div className="mejs-time-rail">
+            <span className="mejs-time-total mejs-time-slider" role="slider" tabIndex={0} aria-label="Seek" aria-valuemin={0} aria-valuemax={Math.round(dur)} aria-valuenow={Math.round(time)}
+              onClick={(e) => seek(at(e) * dur)}
+              onKeyDown={(e) => {
+                if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
+                  e.preventDefault()
+                  seek(time + (e.key === 'ArrowRight' ? 5 : -5))
+                }
+              }}>
+              <span className="mejs-time-current" style={{width: dur ? `${(time / dur) * 100}%` : 0}}></span>
+            </span>
+          </div>
+          <div className="mejs-time mejs-duration-container">
+            <span className="mejs-duration">{fmt(dur)}</span>
+          </div>
+          <div className={`mejs-button mejs-volume-button ${muted ? 'mejs-unmute' : 'mejs-mute'}`}>
+            <button type="button" aria-label={muted ? 'Unmute' : 'Mute'} onClick={() => setMuted(!muted)}></button>
+          </div>
+          <div className="mejs-horizontal-volume-slider" role="slider" tabIndex={0} aria-label="Volume" aria-valuemin={0} aria-valuemax={100} aria-valuenow={muted ? 0 : Math.round(vol * 100)}
+            onClick={(e) => {
+              setMuted(false)
+              setVol(at(e))
+            }}
+            onKeyDown={(e) => {
+              if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
+                e.preventDefault()
+                setVol(Math.min(1, Math.max(0, vol + (e.key === 'ArrowRight' ? 0.1 : -0.1))))
+              }
+            }}>
+            <div className="mejs-horizontal-volume-total">
+              <div className="mejs-horizontal-volume-current" style={{width: `${(muted ? 0 : vol) * 100}%`}}></div>
+            </div>
+          </div>
+        </div>
+      </div>
+      {failed && <a href={src} target="_blank" rel="noopener">This track could not be played here. Open the audio file</a>}
+    </div>
+  )
+}
+
 export function AlbumPlayer({title, tracks, allowDownload}: {title: string; tracks: {key: string; title: string; duration?: string; src: string}[]; allowDownload: boolean}) {
   const audio = useRef<HTMLAudioElement>(null)
   const [cur, setCur] = useState(0)
@@ -452,8 +607,8 @@ export function SiteBehaviors({popupSelectors}: {popupSelectors: Record<string, 
     // Items become absolutely positioned; the column width is the first item's width (the col-* classes
     // set no width, so on live a tile spans the whole row). Reproduced without the isotope library.
     const layoutPortfolios = () => {
-      document.querySelectorAll<HTMLElement>('.portfolio-type-grid, .portfolio-type-masonry, .portfolio-type-scattered').forEach((wrap) => {
-        const all = Array.from(wrap.children).filter((e): e is HTMLElement => e.tagName === 'ARTICLE')
+      document.querySelectorAll<HTMLElement>('.portfolio-type-grid, .portfolio-type-masonry, .portfolio-type-scattered, .post-gallery-masonry').forEach((wrap) => {
+        const all = Array.from(wrap.children).filter((e): e is HTMLElement => e.matches('article, .popup-item'))
         wrap.style.position = 'relative'
         for (const el of all) Object.assign(el.style, {position: 'absolute', left: '0px', top: '0px'})
         const items = all.filter((el) => el.style.display !== 'none')
@@ -480,7 +635,7 @@ export function SiteBehaviors({popupSelectors}: {popupSelectors: Record<string, 
       })
     }
     layoutPortfolios()
-    document.querySelectorAll<HTMLImageElement>('.portfolio-items img').forEach((img) => {
+    document.querySelectorAll<HTMLImageElement>('.portfolio-items img, .post-gallery-masonry img').forEach((img) => {
       if (!img.complete) img.addEventListener('load', layoutPortfolios, {once: true})
     })
     // scripts.js "Fixed header": `fixed` once the page is scrolled (theme CSS then paints the header white)
@@ -493,6 +648,9 @@ export function SiteBehaviors({popupSelectors}: {popupSelectors: Record<string, 
       fitMain()
       layoutPortfolios()
     }
+    // only one player at a time
+    const onPlay = (e: Event) => document.querySelectorAll('audio').forEach((a) => a !== e.target && a.pause())
+    document.addEventListener('play', onPlay, true)
     window.addEventListener('resize', onResize)
     window.addEventListener('load', onResize, {once: true})
     const openPopup = (id: string) => {
@@ -508,6 +666,7 @@ export function SiteBehaviors({popupSelectors}: {popupSelectors: Record<string, 
         el.style.opacity = '1'
       })
       if (p.dataset.preventScrolling === 'true') document.body.classList.add('jet-popup-prevent-scroll')
+      p.dispatchEvent(new Event('popup-open')) // PdfEmbed loads its file only now
     }
     const closePopups = () => {
       document.querySelectorAll('.jet-popup--show-state').forEach((p) => {
@@ -584,6 +743,7 @@ export function SiteBehaviors({popupSelectors}: {popupSelectors: Record<string, 
       document.removeEventListener('keydown', onKey)
       window.removeEventListener('resize', onResize)
       window.removeEventListener('scroll', fixHeader)
+      document.removeEventListener('play', onPlay, true)
     }
   }, [popupSelectors])
 

@@ -714,6 +714,33 @@ def side_panel():
             "sidebarSocialTitle": heads[1] if len(heads) > 1 else None, "sidebarSocials": socials}
 
 
+def add_country_flags(docs):
+    """Owner request 2026-12-14: flag next to every country in the Countries Traveled list (as studio/scripts/addCountryFlags.ts)."""
+    flags = json.loads((pathlib.Path(__file__).parent / "country_flags.json").read_text(encoding="utf-8"))
+
+    def line(t):
+        m = re.match(r"(\d+\.\s+)(.*)$", t)
+        if not m or re.search("[\U0001F1E6-\U0001F1FF]{2}|\U0001F3F4", t):
+            return t
+        k = next((k for k in flags if m[2].startswith(k)), None)
+        return t if not k else f"{m[1]}{k} {''.join(chr(0x1F1E6 + ord(x) - 65) for x in flags[k])}{m[2][len(k):]}"
+
+    def walk(n):
+        if isinstance(n, dict):
+            if n.get("_key") == "58813f0":
+                for b in n.get("content") or []:
+                    for c in b.get("children", []):
+                        c["text"] = "\n".join(line(t) for t in (c.get("text") or "").split("\n"))
+                return
+            for v in n.values():
+                walk(v)
+        elif isinstance(n, list):
+            for v in n:
+                walk(v)
+
+    walk([d for d in docs if d["_id"] == "wp-page-3549"])
+
+
 def hide_not_rendered_on_live(docs):
     """Elements present in _elementor_data but not output by the live site (e.g. Jet mega-menu widgets, empty
     portfolio queries) are kept in the CMS but flagged hidden on all devices, so the render matches live and
@@ -932,6 +959,7 @@ def main(write):
 
     docs = [clean(prune(d)) for d in docs]
     hide_not_rendered_on_live(docs)
+    add_country_flags(docs)
     dangling =Counter(m for m in re.findall(r'"_ref": "([^"]+)"', json.dumps(docs)) if m not in ids)
     REPORT["dangling_refs"] = dict(dangling)
     REPORT["counts"]["documents"] = len(docs)
