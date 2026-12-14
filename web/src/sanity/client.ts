@@ -5,5 +5,5 @@ export const client = createClient({
   projectId,
   dataset,
   apiVersion,
-  useCdn: true,
+  useCdn: false, // Next caches every read; the API CDN can lag and would re-cache old content right after a publish
 })

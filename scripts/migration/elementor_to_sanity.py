@@ -641,9 +641,10 @@ def container(n):
     bg = None
     if s.get("background_background") == "classic":
         pos = resp(s, "background_position")
-        if s.get("background_position") == "initial" or s.get("background_xpos"):
+        # x/y offsets only count when the position is "initial" (Custom); Elementor ignores leftovers otherwise
+        if any(s.get("background_position" + suf) == "initial" for suf in BREAK):
             pos = clean({bp: f"{slider(s.get('background_xpos' + suf)) or '0px'} {slider(s.get('background_ypos' + suf)) or '0px'}"
-                         if s.get("background_position" + suf) == "initial" or s.get("background_xpos" + suf) else s.get("background_position" + suf)
+                         if s.get("background_position" + suf) == "initial" else s.get("background_position" + suf)
                          for suf, bp in BREAK.items()})
         bg = clean({"color": glob(s, "background_color"), "image": image(s.get("background_image")) if (s.get("background_image") or {}).get("url") else None,
                     "position": pos or None, "size": resp(s, "background_size"), "repeat": s.get("background_repeat")})
