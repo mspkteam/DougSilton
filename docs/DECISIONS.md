@@ -40,3 +40,4 @@
 | 2026-12-14 | PDFs load only when their popup opens; phones/tablets draw pages with pdf.js via the same-origin rewrite `/api/pdf/*` (Sanity CDN blocks cross-origin fetch), desktop keeps the native viewer | Mobile browsers cannot scroll PDFs in iframes |
 | 2026-12-14 | Flag emoji rendered as self-hosted Twemoji SVGs (CC-BY 4.0); 21 missing flags added in Sanity (`studio/scripts/addCountryFlags.ts`) and in the converter. St Martin = French flag, Eleuthera = Bahamas | Windows has no flag glyphs; owner request |
 | 2026-12-14 | Client has Studio access: do NOT run `sanity dataset import --replace` again without checking for edits first; patch single documents | Would overwrite client edits |
+| 2026-12-14 | Album tracks CONNECTION Live and DJ'S GOT US FALLIN repointed from the Red Solo Cup file to their own recordings (`studio/scripts/fixAlbumTracks.ts` + converter) | Error in WordPress; owner approved |

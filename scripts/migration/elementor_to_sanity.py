@@ -586,6 +586,11 @@ def album_doc(cur, aid):
     det = php_unserialize(details) if details else {}
     out = []
     for i, t in enumerate((php_unserialize(tracks) if tracks else {}).values()):
+        # WordPress has these two tracks on the Red Solo Cup file; owner approved the correct recordings (2026-12-14)
+        fixed = {"680fb23e46a7f": "CONNECTION-LIVE-The-Blind-Deer-Project-7_20_10.mp3",
+                 "680fb2cb570a3c": "DJ_S-GOT-US-FALLIN_-LIVE-The-Blind-Deer-Project-7_20_10.mp3"}.get(str(t.get("id")))
+        if fixed:
+            t["track_url"] = t["track_url"].rsplit("/", 1)[0] + "/" + fixed
         f = image(t.get("track_url"))
         out.append({"_type": "track", "_key": str(t.get("id") or key(aid, i)), "title": t.get("name"), "duration": t.get("duration"),
                     "file": f if f and f["_type"] == "file" else None, "url": None if f else t.get("track_url")})
