@@ -1,6 +1,10 @@
 /* eslint-disable @next/next/no-img-element */
 import type {Metadata} from 'next'
 import {notFound} from 'next/navigation'
+import {Suspense} from 'react'
+import {isUnlocked} from '@/app/protected'
+import {PasswordForm} from '@/render/PasswordForm'
+import {PROTECTED_WP_IDS} from '@/render/protectedIds'
 import {Popups, Preloader, SidePanel, SiteFooter, SiteHeader} from '@/render/chrome'
 import {SiteBehaviors} from '@/render/client'
 import {loadSite} from '@/render/context'
@@ -41,7 +45,7 @@ export async function generateMetadata({params}: Params): Promise<Metadata> {
     title: {absolute: title},
     description: doc.seo?.description,
     alternates: {canonical: toPath(path)},
-    robots: doc.seo?.noIndex ? {index: false} : {'max-image-preview': 'large'},
+    robots: doc.seo?.noIndex || PROTECTED_WP_IDS.has(doc.wpId ?? 0) ? {index: false} : {'max-image-preview': 'large'},
     openGraph: {title: doc.title, type: 'website', locale: 'en_US', siteName: site},
   }
 }
@@ -84,6 +88,11 @@ function PortfolioGallery({doc}: {doc: PageDoc}) {
       })}
     </div>
   )
+}
+
+/** Checked on the server per request: without the password none of the content reaches the browser. */
+async function Locked({id, render}: {id: number; render: () => React.ReactNode}) {
+  return (await isUnlocked(id)) ? render() : <PasswordForm id={id} />
 }
 
 export default async function Page({params}: Params) {
@@ -140,6 +149,15 @@ export default async function Page({params}: Params) {
     )
   } else {
     content = <Sections sections={doc.sections} ctx={ctx} scopeId={scope} />
+  }
+
+  if (doc.wpId && PROTECTED_WP_IDS.has(doc.wpId)) {
+    const inner = content
+    content = (
+      <Suspense fallback={null}>
+        <Locked id={doc.wpId} render={() => inner} />
+      </Suspense>
+    )
   }
 
   return (

@@ -754,7 +754,8 @@ def hide_not_rendered_on_live(docs):
     html = {f.stem: f.read_text(encoding="utf-8", errors="replace") for f in (ROOT / "data/cache/html").glob("*.html")}
     hidden = []
     for d in docs:
-        if d["_type"] != "page":
+        # 3730 (Press & Promoters) is password protected: its snapshot only holds the password form
+        if d["_type"] != "page" or d.get("wpId") == 3730:
             continue
         slug = (d.get("slug") or {}).get("current")
         key = "home" if d["_id"] == "wp-page-1808" else next((k for k in html if k == slug or k.endswith("__" + str(slug))), None)

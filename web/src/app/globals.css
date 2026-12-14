@@ -123,8 +123,8 @@ img.flag-emoji {
   text-decoration: underline;
 }
 @media (max-width: 767px) {
-  .jet-popup.jet-popup--front-mode .jet-popup__container-inner:has(.pdf-embed) {
-    padding: 40px 8px 8px !important;
+  body .jet-popup.jet-popup--front-mode .jet-popup__container-inner:has(.pdf-embed) {
+    padding: 8px !important;
   }
 }
 
@@ -136,4 +136,162 @@ img.flag-emoji {
 .album-playlist .jp-playlist ul {
   padding: 0 !important;
   list-style: none;
+}
+
+/* Home banner: sideways slide (theme swiper, 300ms) and social links slightly higher (QA 2026-12-14) */
+@keyframes ds-slide-in {
+  from { transform: translateX(var(--ds-from)); }
+  to { transform: none; }
+}
+@keyframes ds-slide-out {
+  from { transform: none; }
+  to { transform: translateX(calc(var(--ds-from) * -1)); }
+}
+.banner .swiper {
+  overflow: hidden;
+}
+.banner-social-buttons .links {
+  margin-top: -40px;
+}
+
+/* Loader only on the first page of a visit */
+html[data-seen] .preloader {
+  display: none !important;
+}
+
+/* Popups: the JetPopup settings of the original popups (80% box, round gold close button) */
+body .jet-popup.jet-popup--front-mode .jet-popup__inner {
+  justify-content: center;
+  align-items: center;
+}
+body .jet-popup.jet-popup--front-mode .jet-popup__container {
+  width: 80%;
+  height: 80%;
+}
+body .jet-popup.jet-popup--front-mode .jet-popup__container-inner {
+  justify-content: flex-start;
+}
+body .jet-popup.jet-popup--front-mode .jet-popup__close-button {
+  transform: translateX(20px) translateY(-15px);
+  background-color: #c48f56;
+  border-radius: 50px;
+}
+.jet-popup__close-button svg {
+  width: 20px;
+  height: 20px;
+}
+#jet-popup-5932 .jet-popup__close-button {
+  transform: none;
+}
+#jet-popup-5932 .jet-popup__container-inner {
+  margin: 20px;
+}
+#jet-popup-4633 .jet-popup__container,
+#jet-popup-4639 .jet-popup__container {
+  width: 600px;
+  height: auto;
+}
+#jet-popup-4633 .jet-popup__container-inner,
+#jet-popup-4639 .jet-popup__container-inner {
+  background-color: #000;
+}
+#jet-popup-4633 .jet-popup__close-button,
+#jet-popup-4639 .jet-popup__close-button {
+  transform: translateX(10px) translateY(-10px);
+  width: 30px;
+  height: 30px;
+}
+@media (max-width: 767px) {
+  body .jet-popup.jet-popup--front-mode .jet-popup__container {
+    width: 90%;
+    height: 90%;
+  }
+  #jet-popup-4633 .jet-popup__container,
+  #jet-popup-4639 .jet-popup__container {
+    height: auto;
+  }
+  #jet-popup-5932 .jet-popup__container-inner {
+    margin: 0;
+  }
+  body .jet-popup.jet-popup--front-mode .jet-popup__close-button {
+    transform: translateX(12px) translateY(-14px);
+  }
+
+  /* Portfolio menu: whole labels, centred, wrapping by item */
+  .heading-decor .jet-mega-menu-list {
+    flex-wrap: wrap !important;
+    justify-content: center;
+    gap: 0 20px;
+  }
+  .heading-decor .jet-mega-menu-list a {
+    padding-left: 0 !important;
+    padding-right: 0 !important;
+    white-space: nowrap;
+  }
+}
+
+/* Side panel: social icons were cut off at the bottom on normal laptop heights */
+.side-bar-area .wrap {
+  height: calc(100% - 100px) !important;
+  padding-bottom: 24px !important;
+}
+@media (max-height: 1000px) {
+  .side-bar-area .wp-block-image img {
+    width: 110px !important;
+  }
+}
+@media (max-height: 860px) {
+  .side-bar-area .wp-block-image img {
+    width: 70px !important;
+  }
+  .side-bar-area .widget {
+    margin-bottom: 12px !important;
+  }
+  .side-bar-area .widget_nav_menu li {
+    margin: 0 !important;
+    padding-top: 6px !important;
+    padding-bottom: 6px !important;
+  }
+}
+
+/* Password page */
+body .protected-post-form.ds-locked {
+  display: block;
+  min-height: 0 !important;
+  padding: 50px 15px 80px;
+}
+body .protected-post-form.ds-locked .content-block {
+  position: static;
+  max-width: 1140px;
+  margin: 0 auto;
+}
+.ds-locked .content-block .title {
+  margin-top: 40px;
+  font-size: 32px !important;
+  line-height: 1.2;
+  text-transform: uppercase;
+}
+.ds-locked__intro {
+  font-weight: 500;
+  text-transform: uppercase;
+}
+.ds-locked__intro a {
+  color: #c48f56;
+  text-decoration: underline;
+}
+body.site-light .protected-post-form.ds-locked .form {
+  margin: 24px auto 0 !important;
+}
+.ds-locked__error {
+  min-height: 24px;
+  margin-top: 12px !important;
+  color: #b00020;
+}
+@media (max-width: 767px) {
+  .ds-locked .heading-decor h1 {
+    font-size: 19px !important;
+  }
+  .ds-locked .content-block .title {
+    font-size: 20px !important;
+  }
 }

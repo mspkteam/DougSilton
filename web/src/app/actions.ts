@@ -25,6 +25,17 @@ export async function submitEnquiry(_prev: EnquiryState, fd: FormData): Promise<
   if (!EMAIL.test(email)) return {status: 'error', message: 'Please enter a valid email address.'}
   if (!SERVICES.has(serviceType)) return {status: 'error', message: 'Please select a service.'}
 
+  const secret = process.env.HCAPTCHA_SECRET
+  if (secret) {
+    const response = str(fd, 'h-captcha-response', 10000)
+    const ok =
+      !!response &&
+      (await fetch('https://api.hcaptcha.com/siteverify', {method: 'POST', body: new URLSearchParams({secret, response})})
+        .then((r) => r.json() as Promise<{success?: boolean}>)
+        .then((r) => r.success === true, () => false))
+    if (!ok) return {status: 'error', message: 'Please complete the captcha.'}
+  }
+
   let db: ReturnType<typeof getDb>
   try {
     db = getDb()

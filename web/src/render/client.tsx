@@ -43,14 +43,17 @@ export function BannerSlider({node, paths}: {node: Node; paths: Record<string, s
   const cats = (node.categories as {_key: string; label?: string; link?: LinkValue}[] | undefined) ?? []
   const calendarUrl = node.calendarEmbedUrl as string | undefined
   const socials = (node.socials as {_key: string; icon?: string; url?: string}[] | undefined) ?? []
-  const [i, setI] = useState(0)
+  // theme swiper: slides move sideways in 300ms, autoplay every 3s
+  const [{i, last, dir}, setPos] = useState({i: 0, last: -1, dir: 1})
+  const go = (to: number, d: number) => setPos((p) => (to === p.i ? p : {i: to, last: p.i, dir: d}))
   const [panel, setPanel] = useState<'about' | 'category' | null>(null)
   const hover = useRef(false)
   useEffect(() => {
     if (slides.length < 2) return
-    const t = setInterval(() => !hover.current && setI((x) => (x + 1) % slides.length), 3000 + 2300)
+    const n = slides.length
+    const t = setInterval(() => !hover.current && setPos((p) => ({i: (p.i + 1) % n, last: p.i, dir: 1})), 3000 + 300)
     return () => clearInterval(t)
-  }, [slides.length])
+  }, [slides.length, i])
   // theme JS sizes the banner to the viewport below the header
   const area = useRef<HTMLDivElement>(null)
   useEffect(() => {
@@ -175,7 +178,13 @@ export function BannerSlider({node, paths}: {node: Node; paths: Record<string, s
                 <div
                   key={s._key}
                   className={`item swiper-slide item-banner elementor-repeater-item-${s._key} ${s.textAlign ?? 'tal'} inherit${k === i ? ' swiper-slide-active' : ''}`}
-                  style={{position: 'absolute', inset: 0, opacity: k === i ? 1 : 0, transition: 'opacity 2300ms', zIndex: k === i ? 1 : 0}}
+                  style={{
+                    position: 'absolute',
+                    inset: 0,
+                    transform: k === i ? 'none' : `translateX(${100 * (k === last ? -dir : 1)}%)`,
+                    animation: last < 0 || (k !== i && k !== last) ? 'none' : `${k === i ? 'ds-slide-in' : 'ds-slide-out'} 300ms ease`,
+                    ['--ds-from' as string]: `${100 * dir}%`,
+                  }}
                   aria-hidden={k !== i}
                 >
                   <div className="bg-image" style={s.image ? {backgroundImage: `url(${imageUrl(s.image, 2048)})`} : undefined}></div>
@@ -202,13 +211,13 @@ export function BannerSlider({node, paths}: {node: Node; paths: Record<string, s
         {slides.length > 1 && (
           <>
             <div className="owl-nav">
-              <div className="owl-prev basic-ui-icon-left-arrow" onClick={() => setI((i - 1 + slides.length) % slides.length)}></div>
-              <div className="owl-next basic-ui-icon-right-arrow" onClick={() => setI((i + 1) % slides.length)}></div>
+              <div className="owl-prev basic-ui-icon-left-arrow" onClick={() => go((i - 1 + slides.length) % slides.length, -1)}></div>
+              <div className="owl-next basic-ui-icon-right-arrow" onClick={() => go((i + 1) % slides.length, 1)}></div>
             </div>
             {/* swiper pagination markup as on live; the theme CSS numbers the dots */}
             <div className="owl-dots swiper-pagination-clickable swiper-pagination-bullets swiper-pagination-horizontal">
               {slides.map((s, k) => (
-                <span key={s._key} className={`owl-dot${k === i ? ' active' : ''}`} tabIndex={0} aria-current={k === i ? 'true' : undefined} onClick={() => setI(k)}></span>
+                <span key={s._key} className={`owl-dot${k === i ? ' active' : ''}`} tabIndex={0} aria-current={k === i ? 'true' : undefined} onClick={() => go(k, k > i ? 1 : -1)}></span>
               ))}
             </div>
           </>
@@ -484,6 +493,31 @@ const SERVICES: Record<string, {name: string; label: string; options: string[]}>
 }
 const SERVICE_LABEL: Record<string, string> = {Dance: 'Dance', Photography: 'Photography', Videography: 'Videography & Audio Production', Other: 'Other'}
 
+const HCAPTCHA_KEY = process.env.NEXT_PUBLIC_HCAPTCHA_SITE_KEY
+type HCaptcha = {render: (el: HTMLElement, o: {sitekey: string}) => string; reset: (id?: string) => void}
+
+/** hCaptcha checkbox (as on the original form). Shown once the owner's site key is configured. */
+function Captcha({state}: {state: EnquiryState}) {
+  const box = useRef<HTMLDivElement>(null)
+  const id = useRef<string | null>(null)
+  const api = () => (window as unknown as {hcaptcha?: HCaptcha}).hcaptcha
+  useEffect(() => {
+    const draw = () => {
+      if (box.current && id.current === null && HCAPTCHA_KEY) id.current = api()?.render(box.current, {sitekey: HCAPTCHA_KEY}) ?? null
+    }
+    if (api()) return draw()
+    const s = document.createElement('script')
+    s.src = 'https://js.hcaptcha.com/1/api.js?render=explicit'
+    s.async = true
+    s.onload = draw
+    document.head.append(s)
+  }, [])
+  useEffect(() => {
+    if (state.status !== 'idle' && id.current !== null) api()?.reset(id.current) // a token works once
+  }, [state])
+  return <div ref={box} className="jet-form-builder-row captcha-token-container"></div>
+}
+
 export function BookingForm() {
   const [state, action, pending] = useActionState<EnquiryState, FormData>(submitEnquiry, {status: 'idle'})
   const [service, setService] = useState('Select a Service')
@@ -552,6 +586,7 @@ export function BookingForm() {
       {row('field-type-textarea-field', <textarea className="jet-form-builder__field textarea-field" name="message" placeholder="Send Doug a Message"></textarea>)}
       {/* honeypot (the original form used JetFormBuilder's honeypot) */}
       <input type="text" name="website" tabIndex={-1} autoComplete="off" aria-hidden="true" style={{position: 'absolute', left: '-9999px'}} />
+      {HCAPTCHA_KEY && <Captcha state={state} />}
       <div className="jet-form-builder__action-button-wrapper jet-form-builder__submit-wrap" data-type="submit">
         <button className="jet-form-builder__action-button jet-form-builder__submit submit-type-ajax" type="submit" disabled={pending}>
           Submit
@@ -690,6 +725,7 @@ export function SiteBehaviors({popupSelectors}: {popupSelectors: Record<string, 
         window.dispatchEvent(new Event('resize'))
         return
       }
+      if (t.closest('#scroll-top')) return window.scrollTo({top: 0, behavior: 'smooth'})
       // side panel
       if (t.closest('.side-bar-button')) return document.querySelector('.side-bar-area')?.classList.add('active')
       if (t.closest('.side-bar-area .close')) return document.querySelector('.side-bar-area')?.classList.remove('active')
@@ -730,6 +766,7 @@ export function SiteBehaviors({popupSelectors}: {popupSelectors: Record<string, 
       }
     }
     const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Enter' && (e.target as HTMLElement).id === 'scroll-top') window.scrollTo({top: 0, behavior: 'smooth'})
       if (e.key === 'Escape') {
         closePopups()
         setLightbox(null)

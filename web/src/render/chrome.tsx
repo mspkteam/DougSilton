@@ -54,6 +54,9 @@ export function Preloader({settings}: {settings: Globals['settings']}) {
   // the live theme repeats the dynamic words to 5 entries (count_5)
   const list = Array.from({length: 5}, (_, i) => words[i % Math.max(1, words.length)])
   return (
+    <>
+    {/* first page of a visit only: moving between pages must not show the loader again */}
+    <script dangerouslySetInnerHTML={{__html: "try{if(sessionStorage.getItem('ds-seen'))document.documentElement.setAttribute('data-seen','1');sessionStorage.setItem('ds-seen','1')}catch(e){}"}} />
     <div className="preloader">
       <div className="preloader_content">
         <div className="preloader_content__container">
@@ -68,6 +71,7 @@ export function Preloader({settings}: {settings: Globals['settings']}) {
         </div>
       </div>
     </div>
+    </>
   )
 }
 
@@ -209,6 +213,7 @@ export function SiteFooter({footer, ctx}: {footer: Globals['footer']; ctx: Ctx})
   return (
     <footer className={`site-footer custom footer-${footer.wpId ?? 'site'}`}>
       <Sections sections={footer.sections} ctx={ctx} scopeId={footer.wpId ?? 'footer'} type="wp-post" />
+      <div id="scroll-top" className="scroll-up-button basic-ui-icon-up-arrow" role="button" tabIndex={0} aria-label="Back to top"></div>
     </footer>
   )
 }
@@ -242,7 +247,9 @@ export function Popups({popups, ctx}: {popups: Globals['popups']; ctx: Ctx}) {
                   </div>
                 </div>
                 <div className="jet-popup__close-button" role="button" aria-label="Close popup">
-                  <i className="fas fa-times"></i>
+                  <svg className="svg-icon" width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                    <path d="M12.2218 13.6066L20 21.3848L21.4142 19.9706L13.636 12.1924L21.3848 4.44366L19.9706 3.02945L12.2218 10.7782L4.44365 3L3.02944 4.41421L10.8076 12.1924L3 20L4.41421 21.4142Z" fill="currentColor" />
+                  </svg>
                 </div>
               </div>
             </div>
